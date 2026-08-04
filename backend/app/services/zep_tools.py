@@ -13,12 +13,11 @@ import json
 from typing import Dict, Any, List, Optional
 from dataclasses import dataclass, field
 
-from zep_cloud.client import Zep
 
 from ..config import Config
 from ..utils.logger import get_logger
 from ..utils.llm_client import LLMClient
-from ..utils.zep_paging import fetch_all_nodes, fetch_all_edges
+from .graph_backend import get_graph_backend
 
 logger = get_logger('mirofish.zep_tools')
 
@@ -422,11 +421,8 @@ class ZepToolsService:
     RETRY_DELAY = 2.0
     
     def __init__(self, api_key: Optional[str] = None, llm_client: Optional[LLMClient] = None):
-        self.api_key = api_key or Config.ZEP_API_KEY
-        if not self.api_key:
-            raise ValueError("ZEP_API_KEY 설정")
-        
-        self.client = Zep(api_key=self.api_key)
+        # 저장소는 GRAPH_BACKEND 설정에 따라 Zep 또는 Neo4j가 된다.
+        self.backend = get_graph_backend()
         # LLMInsightForge생성질문
         self._llm_client = llm_client
         logger.info("ZepToolsService 완료")
@@ -488,12 +484,12 @@ class ZepToolsService:
         # Zep Cloud Search API
         try:
             search_results = self._call_with_retry(
-                func=lambda: self.client.graph.search(
+                func=lambda: self.backend.search(
                     graph_id=graph_id,
                     query=query,
                     limit=limit,
                     scope=scope,
-                    reranker="cross_encoder"
+                    reranker="cross_encoder",
                 ),
                 operation_name=f"그래프검색(graph={graph_id})"
             )
@@ -659,7 +655,7 @@ class ZepToolsService:
         """
         logger.info(f"그래프 {graph_id} 노드...")
 
-        nodes = fetch_all_nodes(self.client, graph_id)
+        nodes = self.backend.list_nodes(graph_id)
 
         result = []
         for node in nodes:
@@ -688,7 +684,7 @@ class ZepToolsService:
         """
         logger.info(f"그래프 {graph_id} 엣지...")
 
-        edges = fetch_all_edges(self.client, graph_id)
+        edges = self.backend.list_edges(graph_id)
 
         result = []
         for edge in edges:
@@ -727,7 +723,7 @@ class ZepToolsService:
         
         try:
             node = self._call_with_retry(
-                func=lambda: self.client.graph.node.get(uuid_=node_uuid),
+                func=lambda: self.backend.get_node(node_uuid),
                 operation_name=f"노드(uuid={node_uuid[:8]}...)"
             )
             

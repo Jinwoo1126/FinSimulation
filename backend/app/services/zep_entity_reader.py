@@ -7,11 +7,10 @@ import time
 from typing import Dict, Any, List, Optional, Set, Callable, TypeVar
 from dataclasses import dataclass, field
 
-from zep_cloud.client import Zep
 
 from ..config import Config
 from ..utils.logger import get_logger
-from ..utils.zep_paging import fetch_all_nodes, fetch_all_edges
+from .graph_backend import get_graph_backend
 
 logger = get_logger('mirofish.zep_entity_reader')
 
@@ -83,7 +82,7 @@ class ZepEntityReader:
         if not self.api_key:
             raise ValueError("ZEP_API_KEY가 설정되지 않았습니다")
         
-        self.client = Zep(api_key=self.api_key)
+        self.client = get_graph_backend()
     
     def _call_with_retry(
         self, 
@@ -136,7 +135,7 @@ class ZepEntityReader:
         """
         logger.info(f"그래프 {graph_id}의 전체 노드 조회 중...")
 
-        nodes = fetch_all_nodes(self.client, graph_id)
+        nodes = self.client.list_nodes(graph_id)
 
         nodes_data = []
         for node in nodes:
@@ -163,7 +162,7 @@ class ZepEntityReader:
         """
         logger.info(f"그래프 {graph_id}의 전체 엣지 조회 중...")
 
-        edges = fetch_all_edges(self.client, graph_id)
+        edges = self.client.list_edges(graph_id)
 
         edges_data = []
         for edge in edges:

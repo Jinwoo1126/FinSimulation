@@ -10,12 +10,8 @@ import threading
 from typing import Dict, Any, List, Optional, Callable
 from dataclasses import dataclass
 
-from zep_cloud.client import Zep
-from zep_cloud import EpisodeData, EntityEdgeSourceTarget
-
-from ..config import Config
 from ..models.task import TaskManager, TaskStatus
-from ..utils.zep_paging import fetch_all_nodes, fetch_all_edges
+from .graph_backend import get_graph_backend
 from .text_processor import TextProcessor
 
 
@@ -43,11 +39,8 @@ class GraphBuilderService:
     """
     
     def __init__(self, api_key: Optional[str] = None):
-        self.api_key = api_key or Config.ZEP_API_KEY
-        if not self.api_key:
-            raise ValueError("ZEP_API_KEY가 설정되지 않았습니다")
-        
-        self.client = Zep(api_key=self.api_key)
+        # 저장소는 GRAPH_BACKEND 설정에 따라 Zep 또는 Neo4j가 된다.
+        self.backend = get_graph_backend()
         self.task_manager = TaskManager()
     
     def build_graph_async(
@@ -185,106 +178,16 @@ class GraphBuilderService:
             self.task_manager.fail_task(task_id, error_msg)
     
     def create_graph(self, name: str) -> str:
-        """Zep 그래프를 생성한다(공개 메서드)."""
-        graph_id = f"mirofish_{uuid.uuid4().hex[:16]}"
-        
-        self.client.graph.create(
-            graph_id=graph_id,
-            name=name,
-            description="MiroFish Social Simulation Graph"
-        )
-        
-        return graph_id
+        """그래프를 생성한다(공개 메서드)."""
+        return self.backend.create_graph(name)
     
     def set_ontology(self, graph_id: str, ontology: Dict[str, Any]):
-        """그래프 온톨로지를 설정한다(공개 메서드)."""
-        import warnings
-        from typing import Optional
-        from pydantic import Field
-        from zep_cloud.external_clients.ontology import EntityModel, EntityText, EdgeModel
-        
-        # Pydantic v2의 Field(default=None) 경고 억제
-        # Zep SDK 요구 사항이며 동적 클래스 생성 시 발생하는 경고라 안전하게 무시 가능
-        warnings.filterwarnings('ignore', category=UserWarning, module='pydantic')
-        
-        # Zep 예약 이름(속성명으로 사용 불가)
-        RESERVED_NAMES = {'uuid', 'name', 'group_id', 'name_embedding', 'summary', 'created_at'}
-        
-        def safe_attr_name(attr_name: str) -> str:
-            """예약 이름을 안전한 이름으로 변환한다."""
-            if attr_name.lower() in RESERVED_NAMES:
-                return f"entity_{attr_name}"
-            return attr_name
-        
-        # 엔터티 타입 동적 생성
-        entity_types = {}
-        for entity_def in ontology.get("entity_types", []):
-            name = entity_def["name"]
-            description = entity_def.get("description", f"A {name} entity.")
-            
-            # 속성 dict와 타입 어노테이션 생성(Pydantic v2 필요)
-            attrs = {"__doc__": description}
-            annotations = {}
-            
-            for attr_def in entity_def.get("attributes", []):
-                attr_name = safe_attr_name(attr_def["name"])  # 안전한 이름 사용
-                attr_desc = attr_def.get("description", attr_name)
-                # Zep API는 Field description이 필수
-                attrs[attr_name] = Field(description=attr_desc, default=None)
-                annotations[attr_name] = Optional[EntityText]  # 타입 어노테이션
-            
-            attrs["__annotations__"] = annotations
-            
-            # 동적 클래스 생성
-            entity_class = type(name, (EntityModel,), attrs)
-            entity_class.__doc__ = description
-            entity_types[name] = entity_class
-        
-        # 엣지 타입 동적 생성
-        edge_definitions = {}
-        for edge_def in ontology.get("edge_types", []):
-            name = edge_def["name"]
-            description = edge_def.get("description", f"A {name} relationship.")
-            
-            # 속성 dict와 타입 어노테이션 생성
-            attrs = {"__doc__": description}
-            annotations = {}
-            
-            for attr_def in edge_def.get("attributes", []):
-                attr_name = safe_attr_name(attr_def["name"])  # 안전한 이름 사용
-                attr_desc = attr_def.get("description", attr_name)
-                # Zep API는 Field description이 필수
-                attrs[attr_name] = Field(description=attr_desc, default=None)
-                annotations[attr_name] = Optional[str]  # 엣지 속성은 str 사용
-            
-            attrs["__annotations__"] = annotations
-            
-            # 동적 클래스 생성
-            class_name = ''.join(word.capitalize() for word in name.split('_'))
-            edge_class = type(class_name, (EdgeModel,), attrs)
-            edge_class.__doc__ = description
-            
-            # source_targets 구성
-            source_targets = []
-            for st in edge_def.get("source_targets", []):
-                source_targets.append(
-                    EntityEdgeSourceTarget(
-                        source=st.get("source", "Entity"),
-                        target=st.get("target", "Entity")
-                    )
-                )
-            
-            if source_targets:
-                edge_definitions[name] = (edge_class, source_targets)
-        
-        # Zep API로 온톨로지 설정
-        if entity_types or edge_definitions:
-            self.client.graph.set_ontology(
-                graph_ids=[graph_id],
-                entities=entity_types if entity_types else None,
-                edges=edge_definitions if edge_definitions else None,
-            )
-    
+        """그래프 온톨로지를 설정한다(공개 메서드).
+
+        백엔드가 정의를 영속시키므로 이후 추가/검색에서 다시 넘기지 않아도 된다.
+        """
+        self.backend.set_ontology(graph_id, ontology)
+
     def add_text_batches(
         self,
         graph_id: str,
@@ -308,26 +211,11 @@ class GraphBuilderService:
                     progress
                 )
             
-            # episode 데이터 생성
-            episodes = [
-                EpisodeData(data=chunk, type="text")
-                for chunk in batch_chunks
-            ]
-            
-            # Zep으로 전송
             try:
-                batch_result = self.client.graph.add_batch(
-                    graph_id=graph_id,
-                    episodes=episodes
+                episode_uuids.extend(
+                    self.backend.add_text_batch(graph_id, batch_chunks)
                 )
-                
-                # 반환된 episode uuid 수집
-                if batch_result and isinstance(batch_result, list):
-                    for ep in batch_result:
-                        ep_uuid = getattr(ep, 'uuid_', None) or getattr(ep, 'uuid', None)
-                        if ep_uuid:
-                            episode_uuids.append(ep_uuid)
-                
+
                 # 요청 과속 방지
                 time.sleep(1)
                 
@@ -349,6 +237,12 @@ class GraphBuilderService:
             if progress_callback:
                 progress_callback("대기할 episode가 없습니다", 1.0)
             return
+
+        # 동기 백엔드(Neo4j/Graphiti)는 추가가 끝난 시점에 이미 반영돼 있다.
+        if self.backend.processes_synchronously:
+            if progress_callback:
+                progress_callback(f"처리 완료: {len(episode_uuids)}/{len(episode_uuids)}", 1.0)
+            return
         
         start_time = time.time()
         pending_episodes = set(episode_uuids)
@@ -369,22 +263,14 @@ class GraphBuilderService:
             
             # 각 episode 처리 상태 확인
             for ep_uuid in list(pending_episodes):
-                try:
-                    episode = self.client.graph.episode.get(uuid_=ep_uuid)
-                    is_processed = getattr(episode, 'processed', False)
-                    
-                    if is_processed:
-                        pending_episodes.remove(ep_uuid)
-                        completed_count += 1
-                        
-                except Exception as e:
-                    # 단건 조회 오류는 무시하고 계속 진행
-                    pass
+                if self.backend.is_episode_processed(ep_uuid):
+                    pending_episodes.remove(ep_uuid)
+                    completed_count += 1
             
             elapsed = int(time.time() - start_time)
             if progress_callback:
                 progress_callback(
-                    f"Zep 처리 중... {completed_count}/{total_episodes} 완료, {len(pending_episodes)}개 대기 ({elapsed}초)",
+                    f"그래프 반영 중... {completed_count}/{total_episodes} 완료, {len(pending_episodes)}개 대기 ({elapsed}초)",
                     completed_count / total_episodes if total_episodes > 0 else 0
                 )
             
@@ -397,10 +283,10 @@ class GraphBuilderService:
     def _get_graph_info(self, graph_id: str) -> GraphInfo:
         """그래프 정보를 조회한다."""
         # 노드 조회(페이지네이션)
-        nodes = fetch_all_nodes(self.client, graph_id)
+        nodes = self.backend.list_nodes(graph_id)
 
         # 엣지 조회(페이지네이션)
-        edges = fetch_all_edges(self.client, graph_id)
+        edges = self.backend.list_edges(graph_id)
 
         # 엔터티 타입 집계
         entity_types = set()
@@ -427,8 +313,8 @@ class GraphBuilderService:
         Returns:
             nodes/edges와 시간/속성 등 상세 정보를 포함한 dict
         """
-        nodes = fetch_all_nodes(self.client, graph_id)
-        edges = fetch_all_edges(self.client, graph_id)
+        nodes = self.backend.list_nodes(graph_id)
+        edges = self.backend.list_edges(graph_id)
 
         # 노드 이름 조회용 매핑 생성
         node_map = {}
@@ -496,4 +382,4 @@ class GraphBuilderService:
     
     def delete_graph(self, graph_id: str):
         """그래프를 삭제한다."""
-        self.client.graph.delete(graph_id=graph_id)
+        self.backend.delete_graph(graph_id)

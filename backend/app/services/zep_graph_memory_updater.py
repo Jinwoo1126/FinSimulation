@@ -12,9 +12,9 @@ from dataclasses import dataclass
 from datetime import datetime
 from queue import Queue, Empty
 
-from zep_cloud.client import Zep
 
 from ..config import Config
+from .graph_backend import get_graph_backend
 from ..utils.logger import get_logger
 
 logger = get_logger('mirofish.zep_graph_memory_updater')
@@ -237,7 +237,7 @@ class ZepGraphMemoryUpdater:
         if not self.api_key:
             raise ValueError("ZEP_API_KEY설정")
         
-        self.client = Zep(api_key=self.api_key)
+        self.client = get_graph_backend()
         
         # 
         self._activity_queue: Queue = Queue()
@@ -400,11 +400,7 @@ class ZepGraphMemoryUpdater:
         # 
         for attempt in range(self.MAX_RETRIES):
             try:
-                self.client.graph.add(
-                    graph_id=self.graph_id,
-                    type="text",
-                    data=combined_text
-                )
+                self.client.add_text(self.graph_id, combined_text)
                 
                 self._total_sent += 1
                 self._total_items_sent += len(activities)
