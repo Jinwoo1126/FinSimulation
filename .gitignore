@@ -58,3 +58,6 @@ backend/uploads/
 
 # Docker 데이터
 data/
+
+# 손상된 저장소 백업본
+.git.corrupted-*/

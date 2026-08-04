@@ -31,6 +31,25 @@ class Config:
     LLM_API_KEY = os.environ.get('LLM_API_KEY')
     LLM_BASE_URL = os.environ.get('LLM_BASE_URL', 'https://api.openai.com/v1')
     LLM_MODEL_NAME = os.environ.get('LLM_MODEL_NAME', 'gpt-4o-mini')
+    LLM_MAX_TOKENS = int(os.environ.get('LLM_MAX_TOKENS', 131072))
+    # 추론 모델용. 값이 있을 때만 요청에 실어 보낸다.
+    # 로컬 Ollama의 qwen3.6 등은 'none'으로 thinking을 꺼야 max_tokens를
+    # 사고 과정에 전부 소진하고 content를 비워 보내는 일을 막을 수 있다.
+    LLM_REASONING_EFFORT = os.environ.get('LLM_REASONING_EFFORT', '')
+    # oMLX처럼 reasoning_effort를 무시하는 백엔드용. 채팅 템플릿 인자로
+    # thinking을 꺼서, 모델이 사고 과정에만 토큰을 쓰고 본문을 비워 보내는 것을 막는다.
+    LLM_DISABLE_THINKING = os.environ.get(
+        'LLM_DISABLE_THINKING', 'true'
+    ).strip().lower() in ('1', 'true', 'yes', 'on')
+
+    # HTTP 커넥션 설정. 로컬 추론 서버가 유휴 커넥션을 닫아버리는 탓에
+    # keep-alive 재사용이 요청 유실로 이어지는 것을 막기 위한 값들이다.
+    # keepalive_expiry는 서버의 유휴 종료 시간보다 짧아야 한다.
+    LLM_KEEPALIVE_EXPIRY = float(os.environ.get('LLM_KEEPALIVE_EXPIRY', 15.0))
+    LLM_MAX_CONNECTIONS = int(os.environ.get('LLM_MAX_CONNECTIONS', 8))
+    # 단건 생성이 200초를 넘긴 사례가 있어 넉넉히 잡되 무한 대기는 막는다.
+    LLM_READ_TIMEOUT = float(os.environ.get('LLM_READ_TIMEOUT', 1800.0))
+    LLM_MAX_RETRIES = int(os.environ.get('LLM_MAX_RETRIES', 2))
     
     # Zep 설정
     ZEP_API_KEY = os.environ.get('ZEP_API_KEY')

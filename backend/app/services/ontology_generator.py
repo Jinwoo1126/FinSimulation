@@ -132,8 +132,7 @@ class OntologyGenerator:
         # LLM 호출
         result = self.llm_client.chat_json(
             messages=messages,
-            temperature=0.3,
-            max_tokens=4096
+            temperature=0.3
         )
         
         # 검증 및 후처리
