@@ -459,10 +459,10 @@ class RedditSimulationRunner:
         
         print(f"LLM설정: model={llm_model}, base_url={llm_base_url[:40] if llm_base_url else ''}...")
         
-        return ModelFactory.create(
-            model_platform=ModelPlatformType.OPENAI,
-            model_type=llm_model,
-        )
+        # 커넥션/thinking 공통 설정을 적용해 만든다. 자세한 사유는 llm_backend 참고.
+        from llm_backend import create_chat_model
+
+        return create_chat_model(llm_model)
     
     def _get_active_agents_for_round(
         self, 
