@@ -651,10 +651,12 @@ SECTION_SYSTEM_PROMPT_TEMPLATE = """\
 [응답 형식(ReACT)]
 ═══════════════════════════════════════════════════════════════
 
-A) 도구 호출이 필요할 때:
-<tool_call>
+A) 도구 호출이 필요할 때 — 아래 형식을 글자 그대로 지키세요:
+<action>
 {{"name": "도구명", "parameters": {{"파라미터명": "값"}}}}
-</tool_call>
+</action>
+
+인자를 빈 객체({{}})로 두지 말고 모든 값을 채우세요.
 
 B) 충분한 근거를 확보했을 때:
 Final Answer:
@@ -754,10 +756,12 @@ CHAT_SYSTEM_PROMPT_TEMPLATE = """\
 [사용 가능한 도구] (필요할 때 1~2회 호출)
 {tools_description}
 
-[도구 호출 형식]
-<tool_call>
+[도구 호출 형식] — 글자 그대로 지키세요
+<action>
 {{"name": "도구명", "parameters": {{"파라미터명": "값"}}}}
-</tool_call>
+</action>
+
+인자를 빈 객체({{}})로 두지 말고 모든 값을 채우세요.
 
 [최종 답변 형식]
 - 질문에 직접 답변
@@ -986,10 +990,16 @@ class ReportAgent:
         tool_calls = []
 
         # 1: XML()
-        xml_pattern = r'<tool_call>\s*(\{.*?\})\s*</tool_call>'
+        # <action> 을 쓰는 이유: oMLX 는 <tool_call> 을 보면 스스로 도구 호출로
+        # 파싱해 tool_calls 로 옮기는데, 그 폴백 파서가 "arguments" 키만 읽어서
+        # 모델이 "parameters" 로 쓰면 인자를 통째로 버린다. 서버가 손대지 않는
+        # 태그를 쓰면 본문이 그대로 도착해 여기서 온전히 파싱할 수 있다.
+        # <tool_call> 도 계속 인식한다(다른 백엔드 및 복원 경로 대비).
+        xml_pattern = r'<(?:action|tool_call)>\s*(\{.*?\})\s*</(?:action|tool_call)>'
         for match in re.finditer(xml_pattern, response, re.DOTALL):
             try:
                 call_data = json.loads(match.group(1))
+                self._normalize_tool_call(call_data)
                 tool_calls.append(call_data)
             except json.JSONDecodeError:
                 pass
@@ -1022,16 +1032,68 @@ class ReportAgent:
 
         return tool_calls
 
+    # 파라미터 설명에서 타입을 추론하기 위한 힌트.
+    # _define_tools 는 프롬프트용 설명 문자열만 갖고 있어 스키마 타입이 없다.
+    _TYPE_HINTS = (
+        (("True/False", "여부"), "boolean"),
+        (("개수", "에이전트 수", "기본 10", "기본 5"), "integer"),
+    )
+
+    def _openai_tools(self) -> List[Dict[str, Any]]:
+        """_define_tools 정의를 OpenAI 도구 스키마로 변환한다.
+
+        도구 정의를 API 로 함께 보내지 않으면 oMLX 가 도구 이름만 인식하고
+        인자를 통째로 버린다(실제로 interview_agents 가 주제 없이 호출되어
+        실패한 적이 있다). 서버가 스키마를 보고 파싱하도록 넘겨준다.
+        """
+        tools: List[Dict[str, Any]] = []
+        for key, spec in (self.tools or {}).items():
+            properties = {}
+            for param, description in (spec.get("parameters") or {}).items():
+                param_type = "string"
+                for keywords, inferred in self._TYPE_HINTS:
+                    if any(k in str(description) for k in keywords):
+                        param_type = inferred
+                        break
+                properties[param] = {
+                    "type": param_type,
+                    "description": str(description),
+                }
+            tools.append({
+                "type": "function",
+                "function": {
+                    "name": spec.get("name", key),
+                    "description": spec.get("description", ""),
+                    "parameters": {
+                        "type": "object",
+                        "properties": properties,
+                    },
+                },
+            })
+        return tools
+
+    @staticmethod
+    def _normalize_tool_call(data: dict) -> None:
+        """도구 호출 JSON의 키 이름을 name/parameters로 통일한다.
+
+        모델이 내는 키 이름이 백엔드/프롬프트에 따라 조금씩 다르다.
+        특히 oMLX는 <tool_call> 안의 JSON에서 "arguments" 키만 인식하므로
+        프롬프트도 그 키를 쓰게 되어 있다.
+        """
+        if not isinstance(data, dict):
+            return
+        if "tool" in data and "name" not in data:
+            data["name"] = data.pop("tool")
+        for alias in ("arguments", "params"):
+            if alias in data and "parameters" not in data:
+                data["parameters"] = data.pop(alias)
+
     def _is_valid_tool_call(self, data: dict) -> bool:
         """ JSON 도구 호출"""
-        #  {"name": ..., "parameters": ...}  {"tool": ..., "params": ...} 
+        #  {"name": ..., "parameters": ...}  {"tool": ..., "params": ...}
         tool_name = data.get("name") or data.get("tool")
         if tool_name and tool_name in self.VALID_TOOL_NAMES:
-            #  name / parameters
-            if "tool" in data:
-                data["name"] = data.pop("tool")
-            if "params" in data and "parameters" not in data:
-                data["parameters"] = data.pop("params")
+            self._normalize_tool_call(data)
             return True
         return False
     
@@ -1214,8 +1276,7 @@ class ReportAgent:
             # 호출LLM
             response = self.llm.chat(
                 messages=messages,
-                temperature=0.5,
-                max_tokens=4096
+                temperature=0.5
             )
 
             #  LLM 반환 None(API )
@@ -1417,8 +1478,7 @@ class ReportAgent:
         
         response = self.llm.chat(
             messages=messages,
-            temperature=0.5,
-            max_tokens=4096
+            temperature=0.5
         )
 
         #  LLM 반환 None
