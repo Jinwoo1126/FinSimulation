@@ -18,6 +18,10 @@ dependencies = [
     
     # Zep Cloud
     "zep-cloud==3.13.0",
+
+    # Graphiti + Neo4j (로컬 실행용 그래프 백엔드)
+    # Zep이 공개한 오픈소스 코어이며 Zep Cloud와 같은 시간 모델/검색을 쓴다.
+    "graphiti-core>=0.29.0",
     
     # OASIS 소셜 미디어 시뮬레이션
     "camel-oasis==0.2.5",
@@ -53,3 +57,12 @@ dev = [
 
 [tool.hatch.build.targets.wheel]
 packages = ["app"]
+
+[tool.uv]
+# camel-oasis 0.2.5는 neo4j==5.23.0을 정확히 고정하고, graphiti-core는
+# neo4j>=5.26.0을 요구해 서로 충돌한다.
+# OASIS는 그래프 백엔드 기본값이 igraph이고 이 프로젝트는 neo4j 백엔드를
+# 쓰지 않는다. neo4j 드라이버는 `from neo4j import GraphDatabase` 임포트만
+# 성립하면 되므로 상위 버전으로 올려도 무방하다.
+# (변경 후 시뮬레이션 회귀 확인 필요)
+override-dependencies = ["neo4j>=5.26.0"]

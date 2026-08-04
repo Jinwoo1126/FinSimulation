@@ -1,6 +1,31 @@
 services:
+  # 로컬 그래프 저장소. GRAPH_BACKEND=neo4j 일 때 사용한다.
+  # 호스트의 7474/7687은 다른 프로젝트가 쓰고 있어 7475/7688로 노출한다.
+  neo4j:
+    image: neo4j:5.26
+    container_name: mirofish-neo4j
+    environment:
+      # 개발용 기본 계정. 외부에 노출하지 않는 전제이며 .env로 덮어쓸 수 있다.
+      NEO4J_AUTH: "neo4j/${NEO4J_PASSWORD:-mirofish-local}"
+      NEO4J_PLUGINS: '["apoc"]'
+    ports:
+      - "7475:7474"
+      - "7688:7687"
+    restart: unless-stopped
+    volumes:
+      - neo4j_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:7474 >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
   mirofish:
-    image: ghcr.io/666ghj/mirofish:latest
+    # 공식 이미지는 amd64 전용이라 Apple Silicon에서는 로컬 빌드 사용
+    build: .
+    image: mirofish:local
+    # 사전 빌드된 이미지를 쓰려면 위 build/image 대신 아래 사용 (amd64 전용)
+    # image: ghcr.io/666ghj/mirofish:latest
     # 미러 이미지(다운로드가 느릴 경우 위 주소 대신 아래 주소 사용)
     # image: ghcr.nju.edu.cn/666ghj/mirofish:latest
     container_name: mirofish
@@ -8,7 +33,17 @@ services:
       - .env
     ports:
       - "3000:3000"
-      - "5001:5001"
+      # 호스트 5001은 다른 컨테이너가 사용 중이라 5002로 매핑
+      # (프런트엔드가 참조하도록 .env의 VITE_API_BASE_URL도 함께 설정)
+      - "5002:5001"
     restart: unless-stopped
     volumes:
       - ./backend/uploads:/app/backend/uploads
+    # 소스 볼륨 마운트는 시도했으나 되돌렸다.
+    # ./backend/app 을 마운트하면 컨테이너가 파이썬 모듈을 임포트할 때
+    # Docker Desktop의 virtiofs 파일 공유에서 다음 오류로 기동에 실패한다.
+    #   OSError: [Errno 35] Resource deadlock avoided
+    # 따라서 코드를 수정하면 `docker compose up -d --build` 로 재빌드해야 한다.
+
+volumes:
+  neo4j_data:
