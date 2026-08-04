@@ -3,7 +3,9 @@ import axios from 'axios'
 // axios 인스턴스 생성
 const service = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:5001',
-  timeout: 300000, // 5분 타임아웃(온톨로지 생성은 시간이 오래 걸릴 수 있음)
+  // 로컬 LLM(oMLX)은 초당 수십 토큰이라 온톨로지/보고서 생성이 길어질 수 있다.
+  // 300초로는 생성이 끝나기 전에 브라우저가 먼저 끊어버려 실패로 보인다.
+  timeout: 1800000, // 30분
   headers: {
     'Content-Type': 'application/json'
   }
