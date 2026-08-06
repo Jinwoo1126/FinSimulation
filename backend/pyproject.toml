@@ -1,11 +1,11 @@
 [project]
-name = "mirofish-backend"
+name = "finsimulation-backend"
 version = "0.1.0"
-description = "MiroFish - 간결하고 범용적인 집단지성 엔진, 무엇이든 예측"
+description = "FinSimulation - 금융 시나리오 멀티 에이전트 시뮬레이션 (MiroFish 기반)"
 requires-python = ">=3.11"
 license = { text = "AGPL-3.0" }
 authors = [
-    { name = "MiroFish Team" }
+    { name = "Jinwoo" }
 ]
 
 dependencies = [

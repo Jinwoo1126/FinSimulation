@@ -1,31 +1,32 @@
 <div align="center">
 
-<img src="./static/image/MiroFish_logo_compressed.jpeg" alt="MiroFish Logo" width="75%"/>
+# FinSimulation
 
-<a href="https://trendshift.io/repositories/16144" target="_blank"><img src="https://trendshift.io/api/badge/repositories/16144" alt="666ghj%2FMiroFish | Trendshift" style="width: 250px; height: 55px;" width="250" height="55"/></a>
+<em>금융 시나리오 멀티 에이전트 시뮬레이션 엔진</em>
 
-</br>
-<em>간단하고 범용적인 군집 지능 엔진, 무엇이든 예측합니다</em>
-
-<a href="https://www.shanda.com/" target="_blank"><img src="./static/image/shanda_logo.png" alt="666ghj%2MiroFish | Shanda" height="40"/></a>
-
-[![GitHub Stars](https://img.shields.io/github/stars/666ghj/MiroFish?style=flat-square&color=DAA520)](https://github.com/666ghj/MiroFish/stargazers)
-[![GitHub Watchers](https://img.shields.io/github/watchers/666ghj/MiroFish?style=flat-square)](https://github.com/666ghj/MiroFish/watchers)
-[![GitHub Forks](https://img.shields.io/github/forks/666ghj/MiroFish?style=flat-square)](https://github.com/666ghj/MiroFish/network)
-[![Docker](https://img.shields.io/badge/Docker-Build-2496ED?style=flat-square&logo=docker&logoColor=white)](https://hub.docker.com/)
-[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/666ghj/MiroFish)
-
-[![Discord](https://img.shields.io/badge/Discord-Join-5865F2?style=flat-square&logo=discord&logoColor=white)](https://discord.com/channels/1469200078932545606/1469201282077163739)
-[![X](https://img.shields.io/badge/X-Follow-000000?style=flat-square&logo=x&logoColor=white)](https://x.com/mirofish_ai)
-[![Instagram](https://img.shields.io/badge/Instagram-Follow-E4405F?style=flat-square&logo=instagram&logoColor=white)](https://www.instagram.com/mirofish_ai/)
-
-[한국어](./README.md)| [English](./README-EN.md) | [中文](./README-ZH.md)
+<sub>
+  <a href="https://github.com/666ghj/MiroFish">MiroFish</a> 기반 파생 프로젝트 ·
+  <a href="./LICENSE">AGPL-3.0</a>
+</sub>
 
 </div>
 
+## 이 프로젝트에 대해
+
+**FinSimulation**은 [MiroFish](https://github.com/666ghj/MiroFish)를 기반으로,
+금융 시나리오 분석에 맞춰 개조한 파생 프로젝트입니다.
+원본의 멀티 에이전트 시뮬레이션 엔진을 그대로 활용하되 다음을 바꿨습니다.
+
+- **완전 로컬 실행** — 지식 그래프 저장소를 어댑터로 분리해 Zep Cloud 대신
+  Neo4j(Graphiti)로 돌릴 수 있습니다. 외부 API 키 없이 동작합니다.
+- **로컬 추론 서버 대응** — oMLX/Ollama 등 OpenAI 호환 서버에서 안정적으로
+  돌도록 커넥션·추론 모델(thinking)·도구 호출 처리를 보완했습니다.
+
+자세한 배경은 [MIGRATION-ZEP-TO-NEO4J.md](./MIGRATION-ZEP-TO-NEO4J.md)를 참고하세요.
+
 ## 개요
 
-**MiroFish**는 멀티 에이전트 기술로 구동되는 차세대 AI 예측 엔진입니다. 속보, 정책 초안, 금융 신호 같은 현실 세계의 시드 정보를 추출해 고충실도의 병렬 디지털 세계를 자동으로 구성합니다. 이 공간에서는 독립적인 성격, 장기 기억, 행동 로직을 갖춘 수천 개의 지능형 에이전트가 자유롭게 상호작용하며 사회적으로 진화합니다. 사용자는 "신의 시점"에서 변수를 동적으로 주입해 미래의 전개를 정밀하게 추론할 수 있습니다. **디지털 샌드박스에서 미래를 미리 리허설하고, 수많은 시뮬레이션 끝에 더 나은 의사결정을 내릴 수 있습니다.**
+**FinSimulation**은 MiroFish의 멀티 에이전트 기술로 구동되는 차세대 AI 예측 엔진입니다. 속보, 정책 초안, 금융 신호 같은 현실 세계의 시드 정보를 추출해 고충실도의 병렬 디지털 세계를 자동으로 구성합니다. 이 공간에서는 독립적인 성격, 장기 기억, 행동 로직을 갖춘 수천 개의 지능형 에이전트가 자유롭게 상호작용하며 사회적으로 진화합니다. 사용자는 "신의 시점"에서 변수를 동적으로 주입해 미래의 전개를 정밀하게 추론할 수 있습니다. **디지털 샌드박스에서 미래를 미리 리허설하고, 수많은 시뮬레이션 끝에 더 나은 의사결정을 내릴 수 있습니다.**
 
 > 사용자가 할 일은 단 두 가지입니다: 시드 자료(데이터 분석 보고서 또는 흥미로운 소설 스토리)를 업로드하고, 자연어로 예측 요구사항을 설명하세요.</br>
 > MiroFish가 반환하는 결과: 상세한 예측 리포트와 깊이 있게 상호작용 가능한 고충실도 디지털 세계

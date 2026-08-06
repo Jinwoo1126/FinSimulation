@@ -1,5 +1,5 @@
 """
-MiroFish Backend - Flask 애플리케이션 팩토리
+FinSimulation Backend - Flask 애플리케이션 팩토리
 """
 
 import os
@@ -36,7 +36,7 @@ def create_app(config_class=Config):
     
     if should_log_startup:
         logger.info("=" * 50)
-        logger.info("MiroFish Backend 시작 중...")
+        logger.info("FinSimulation Backend 시작 중...")
         logger.info("=" * 50)
     
     # CORS 활성화
@@ -71,9 +71,9 @@ def create_app(config_class=Config):
     # 헬스 체크
     @app.route('/health')
     def health():
-        return {'status': 'ok', 'service': 'MiroFish Backend'}
+        return {'status': 'ok', 'service': 'FinSimulation Backend'}
     
     if should_log_startup:
-        logger.info("MiroFish Backend 시작 완료")
+        logger.info("FinSimulation Backend 시작 완료")
     
     return app

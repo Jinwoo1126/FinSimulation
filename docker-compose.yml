@@ -3,7 +3,7 @@ services:
   # 호스트의 7474/7687은 다른 프로젝트가 쓰고 있어 7475/7688로 노출한다.
   neo4j:
     image: neo4j:5.26
-    container_name: mirofish-neo4j
+    container_name: finsim-neo4j
     environment:
       # 개발용 기본 계정. 외부에 노출하지 않는 전제이며 .env로 덮어쓸 수 있다.
       NEO4J_AUTH: "neo4j/${NEO4J_PASSWORD:-mirofish-local}"
@@ -23,12 +23,12 @@ services:
   mirofish:
     # 공식 이미지는 amd64 전용이라 Apple Silicon에서는 로컬 빌드 사용
     build: .
-    image: mirofish:local
+    image: finsimulation:local
     # 사전 빌드된 이미지를 쓰려면 위 build/image 대신 아래 사용 (amd64 전용)
     # image: ghcr.io/666ghj/mirofish:latest
     # 미러 이미지(다운로드가 느릴 경우 위 주소 대신 아래 주소 사용)
     # image: ghcr.nju.edu.cn/666ghj/mirofish:latest
-    container_name: mirofish
+    container_name: finsim
     env_file:
       - .env
     ports:
