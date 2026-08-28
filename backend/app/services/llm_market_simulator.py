@@ -172,6 +172,45 @@ def _decision_prompt(context: dict[str, Any], social_round: dict[str, Any]) -> l
     return [{"role": "system", "content": system}, {"role": "user", "content": user}]
 
 
+def missing_observation_slots(value: dict[str, Any]) -> list[tuple[str, str]]:
+    """Which investor-group/platform posts the model failed to produce.
+
+    The round needs one post per group per platform. Models drop a few of the
+    eight often enough that a hard failure here kills otherwise good rounds.
+    """
+    seen = set()
+    for item in value.get("observations") or []:
+        if not isinstance(item, dict):
+            continue
+        group = str(item.get("investor_group", "")).strip().lower()
+        platform = str(item.get("platform", "")).strip().lower()
+        if (group in INVESTOR_GROUPS and platform in ("reddit", "x")
+                and str(item.get("content") or "").strip()):
+            seen.add((group, platform))
+    return [(group, platform) for group in INVESTOR_GROUPS
+            for platform in ("reddit", "x") if (group, platform) not in seen]
+
+
+def observation_repair_prompt(context: dict[str, Any],
+                              missing: list[tuple[str, str]]) -> list[dict[str, str]]:
+    """Ask only for the posts that are absent, naming each one."""
+    slots = ", ".join(f"{GROUP_LABELS[group]}({group})/{platform}"
+                      for group, platform in missing)
+    return [
+        {"role": "system", "content":
+         "한국 주식 멀티에이전트 시장의 소셜 게시물을 작성한다. "
+         "요청된 조합만 정확히 채워서 JSON 객체만 반환한다."},
+        {"role": "user", "content": f"""시장 정보: {json.dumps(context, ensure_ascii=False)}
+
+직전 응답에서 다음 게시물이 누락됐다. 각 조합마다 정확히 하나씩 작성하라: {slots}
+
+반환 형식:
+{{"observations":[{{"investor_group":"retail|foreign|institution|pension",
+"platform":"reddit|x","sentiment":-1부터1,"engagement":1부터10000,
+"content":"게시물","rationale":"근거"}}]}}"""},
+    ]
+
+
 def _normalize(value: dict[str, Any], persona_ids: set[str]) -> dict[str, Any]:
     observations = []
     seen = set()

@@ -8,7 +8,14 @@ from typing import Any, Callable
 from .kospi_paper_trading import TradingError
 from .llm_market_simulator import (
     LLMMarketUnavailable, _decision_prompt, _normalize, _parse_json,
+    missing_observation_slots, observation_repair_prompt,
 )
+
+
+# 누락 게시물 보완 시도 횟수. 대부분 1회에 채워진다.
+OBSERVATION_REPAIR_ATTEMPTS = 2
+# 페르소나 주문 보완 시도 횟수.
+DECISION_REPAIR_ATTEMPTS = 3
 
 
 def _chat_callable(chat: Callable[..., str] | None) -> Callable[..., str]:
@@ -142,13 +149,52 @@ def run_scenario_agent_round(
         raise LLMMarketUnavailable("LLM 시나리오 시장 라운드 생성에 실패했습니다.") from exc
     parsed = _parse_json(raw)
     persona_ids = {persona["persona_id"] for persona in game["personas"]}
-    returned = {str(row.get("persona_id") or "") for row in
+
+    def returned_ids() -> set[str]:
+        return {str(row.get("persona_id") or "") for row in
                 (parsed.get("persona_decisions") or []) if isinstance(row, dict)}
-    if returned != persona_ids:
+
+    # 주문도 게시물과 같다. 한 번의 보완 호출이 실패하면 라운드 전체가 죽었다.
+    # 실패 원인은 대개 일시적인 형식 오류라 몇 번 더 시도할 값어치가 있다.
+    last_error: Exception | None = None
+    for attempt in range(DECISION_REPAIR_ATTEMPTS):
+        if returned_ids() == persona_ids:
+            break
         try:
             repair = call(_decision_prompt(context, parsed), temperature=.35, max_tokens=7000,
                           response_format={"type": "json_object"})
+            parsed["persona_decisions"] = _parse_json(repair).get("persona_decisions") or []
+            last_error = None
+        except Exception as exc:  # noqa: BLE001 - 다음 시도로 넘어가기 위함
+            last_error = exc
+    if last_error is not None:
+        raise LLMMarketUnavailable("LLM 시나리오 주문 생성에 실패했습니다.") from last_error
+
+    # 보완을 다 쓰고도 빠진 페르소나는 관망으로 채운다. 거래를 지어내지 않으면서
+    # 60초 넘게 돌린 라운드가 한 명 때문에 통째로 버려지는 것을 막는다.
+    # 채워 넣은 사실은 라운드의 risk_flags에 남겨 눈에 보이게 한다.
+    filled = sorted(persona_ids - returned_ids())
+    if filled:
+        parsed.setdefault("persona_decisions", []).extend(
+            {"persona_id": persona_id, "side": "HOLD", "allocation_pct": 0,
+             "confidence": 0, "rationale": "모델이 이 페르소나의 주문을 반환하지 않아 관망 처리"}
+            for persona_id in filled)
+        parsed["risk_flags"] = [*(parsed.get("risk_flags") or []),
+                                f"페르소나 {len(filled)}명의 주문이 생성되지 않아 관망으로 처리됐습니다."]
+
+    # 8개 게시물(4그룹 × 2플랫폼) 중 빠진 것만 지목해 다시 받는다. 주문과 달리
+    # 여기에는 보완 경로가 없어서, 한 칸만 빠져도 멀쩡한 라운드가 통째로
+    # 실패했다("필수 페르소나 게시물이 누락됐습니다").
+    for _ in range(OBSERVATION_REPAIR_ATTEMPTS):
+        missing = missing_observation_slots(parsed)
+        if not missing:
+            break
+        try:
+            repair = call(observation_repair_prompt(context, missing),
+                          temperature=.4, max_tokens=2500,
+                          response_format={"type": "json_object"})
         except Exception as exc:
-            raise LLMMarketUnavailable("LLM 시나리오 주문 생성에 실패했습니다.") from exc
-        parsed["persona_decisions"] = _parse_json(repair).get("persona_decisions") or []
+            raise LLMMarketUnavailable("LLM 페르소나 게시물 보완에 실패했습니다.") from exc
+        recovered = _parse_json(repair).get("observations") or []
+        parsed["observations"] = (parsed.get("observations") or []) + recovered
     return _normalize(parsed, persona_ids)
