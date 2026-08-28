@@ -1,0 +1,1489 @@
+{
+  "artifact_type": "single_actual_full_scenario_run",
+  "generated_at": "2026-08-26T14:08:08.618580",
+  "stage": "completed_with_llm_report",
+  "run_configuration": {
+    "ticker": "005930",
+    "name": "삼성전자",
+    "history_start": "2025-12-29",
+    "history_end": "2026-08-24",
+    "initial_cash": 100000000,
+    "persona_counts": {
+      "retail": 1,
+      "foreign": 1,
+      "institution": 1,
+      "pension": 1
+    },
+    "llm_provider": "configured_oMLX_openai_compatible",
+    "actual_future_ohlc_used": false
+  },
+  "game": {
+    "game_id": "scenario_428d662bf6b4",
+    "mode": "scenario",
+    "market": "KOSPI",
+    "ticker": "005930",
+    "name": "삼성전자",
+    "status": "completed",
+    "phase": "completed",
+    "current_event_index": 2,
+    "created_at": "2026-08-26T14:06:11.572457",
+    "updated_at": "2026-08-26T14:07:53.759916",
+    "initial_cash": 100000000,
+    "cash": 100131095,
+    "position": {
+      "quantity": 0,
+      "average_price": 0
+    },
+    "realized_pnl": 132068,
+    "current_price": 265500,
+    "initial_reference_price": 257000,
+    "events": [
+      {
+        "event_id": "evt_e8aa3557c0",
+        "sequence": 1,
+        "pre_brief": "AI 반도체 관련 공급계약 발표 일정이 예정되어 있다.",
+        "title": "대규모 AI 반도체 공급계약 체결",
+        "description": "시장 기대를 웃도는 장기 공급계약이 확정되었다.",
+        "event_date": "2026-08-26",
+        "trading_days_until": 1,
+        "lead_signals": [
+          {
+            "signal_id": "sig_8351c5fac2",
+            "sequence": 1,
+            "release_date": "2026-08-25",
+            "days_before": 1,
+            "channel": "market_expectation",
+            "audience": "all",
+            "reliability": 0.62,
+            "content": "발표를 앞두고 계약 규모에 대한 기대와 경계가 엇갈린다."
+          }
+        ],
+        "status": "revealed"
+      },
+      {
+        "event_id": "evt_dc9047f71b",
+        "sequence": 2,
+        "pre_brief": "주요 국가의 반도체 수출정책 발표 일정이 다가오고 있다.",
+        "title": "첨단 반도체 수출규제 강화",
+        "description": "예상보다 강한 수출규제가 발표되어 해외 매출 불확실성이 확대되었다.",
+        "event_date": "2026-08-28",
+        "trading_days_until": 1,
+        "lead_signals": [
+          {
+            "signal_id": "sig_49432049a0",
+            "sequence": 1,
+            "release_date": "2026-08-27",
+            "days_before": 1,
+            "channel": "news",
+            "audience": "all",
+            "reliability": 0.7,
+            "content": "수출정책이 강화될 수 있다는 보도가 나오지만 세부 범위는 확정되지 않았다."
+          }
+        ],
+        "status": "revealed"
+      }
+    ],
+    "revealed_events": [
+      {
+        "event_id": "evt_e8aa3557c0",
+        "sequence": 1,
+        "pre_brief": "AI 반도체 관련 공급계약 발표 일정이 예정되어 있다.",
+        "title": "대규모 AI 반도체 공급계약 체결",
+        "description": "시장 기대를 웃도는 장기 공급계약이 확정되었다.",
+        "event_date": "2026-08-26",
+        "trading_days_until": 1,
+        "lead_signals": [
+          {
+            "signal_id": "sig_8351c5fac2",
+            "sequence": 1,
+            "release_date": "2026-08-25",
+            "days_before": 1,
+            "channel": "market_expectation",
+            "audience": "all",
+            "reliability": 0.62,
+            "content": "발표를 앞두고 계약 규모에 대한 기대와 경계가 엇갈린다."
+          }
+        ],
+        "status": "revealed"
+      },
+      {
+        "event_id": "evt_dc9047f71b",
+        "sequence": 2,
+        "pre_brief": "주요 국가의 반도체 수출정책 발표 일정이 다가오고 있다.",
+        "title": "첨단 반도체 수출규제 강화",
+        "description": "예상보다 강한 수출규제가 발표되어 해외 매출 불확실성이 확대되었다.",
+        "event_date": "2026-08-28",
+        "trading_days_until": 1,
+        "lead_signals": [
+          {
+            "signal_id": "sig_49432049a0",
+            "sequence": 1,
+            "release_date": "2026-08-27",
+            "days_before": 1,
+            "channel": "news",
+            "audience": "all",
+            "reliability": 0.7,
+            "content": "수출정책이 강화될 수 있다는 보도가 나오지만 세부 범위는 확정되지 않았다."
+          }
+        ],
+        "status": "revealed"
+      }
+    ],
+    "scenario_start_date": "2026-08-25",
+    "last_market_date": "2026-08-28",
+    "released_signals": [
+      {
+        "signal_id": "sig_8351c5fac2",
+        "sequence": 1,
+        "release_date": "2026-08-25",
+        "days_before": 1,
+        "channel": "market_expectation",
+        "audience": "all",
+        "reliability": 0.62,
+        "content": "발표를 앞두고 계약 규모에 대한 기대와 경계가 엇갈린다.",
+        "event_id": "evt_e8aa3557c0",
+        "event_sequence": 1
+      },
+      {
+        "signal_id": "sig_49432049a0",
+        "sequence": 1,
+        "release_date": "2026-08-27",
+        "days_before": 1,
+        "channel": "news",
+        "audience": "all",
+        "reliability": 0.7,
+        "content": "수출정책이 강화될 수 있다는 보도가 나오지만 세부 범위는 확정되지 않았다.",
+        "event_id": "evt_dc9047f71b",
+        "event_sequence": 2
+      }
+    ],
+    "calendar_type": "KOSPI_WEEKDAY_POC",
+    "personas": [
+      {
+        "persona_id": "retail_001",
+        "group": "retail",
+        "strategy": "momentum",
+        "capital": 111757208,
+        "risk_tolerance": 0.842,
+        "trend_sensitivity": 0.275,
+        "event_sensitivity": 0.601,
+        "flow_sensitivity": 0.504,
+        "cash": 78687208,
+        "quantity": 128,
+        "average_price": 258523,
+        "realized_pnl": 20931,
+        "platforms": [
+          "x"
+        ],
+        "social_influence": 0.6
+      },
+      {
+        "persona_id": "foreign_001",
+        "group": "foreign",
+        "strategy": "fx_sensitive",
+        "capital": 22641565139,
+        "risk_tolerance": 0.66,
+        "trend_sensitivity": 0.234,
+        "event_sensitivity": 0.299,
+        "flow_sensitivity": 0.661,
+        "cash": 14904562139,
+        "quantity": 30106,
+        "average_price": 257347,
+        "realized_pnl": 10686362,
+        "platforms": [],
+        "social_influence": 0.0
+      },
+      {
+        "persona_id": "institution_001",
+        "group": "institution",
+        "strategy": "short_term_flow",
+        "capital": 26579216729,
+        "risk_tolerance": 0.656,
+        "trend_sensitivity": 0.376,
+        "event_sensitivity": 0.582,
+        "flow_sensitivity": 0.381,
+        "cash": 14071355229,
+        "quantity": 48600,
+        "average_price": 257526,
+        "realized_pnl": 7902234,
+        "platforms": [
+          "x"
+        ],
+        "social_influence": 0.457
+      },
+      {
+        "persona_id": "pension_001",
+        "group": "pension",
+        "strategy": "low_volatility",
+        "capital": 41102955420,
+        "risk_tolerance": 0.333,
+        "trend_sensitivity": 0.647,
+        "event_sensitivity": 0.563,
+        "flow_sensitivity": 0.729,
+        "cash": 16441235420,
+        "quantity": 95960,
+        "average_price": 257000,
+        "realized_pnl": 0,
+        "platforms": [],
+        "social_influence": 0.0
+      }
+    ],
+    "pending_orders": [],
+    "fills": [
+      {
+        "order_id": "ord_d95cbdb834",
+        "side": "BUY",
+        "quantity": 20,
+        "status": "filled",
+        "phase": "pre_event_decision",
+        "event_id": "evt_e8aa3557c0",
+        "rationale": "공급계약 기대가 있지만 불확실성을 고려해 자산 일부만 진입",
+        "confidence": 58,
+        "submitted_at": "2026-08-26T14:06:39.339545",
+        "price": 257500,
+        "gross_amount": 5150000,
+        "fee": 772,
+        "tax": 0,
+        "realized_pnl": 0
+      },
+      {
+        "order_id": "ord_20a8c23ccd",
+        "side": "SELL",
+        "quantity": 5,
+        "status": "filled",
+        "phase": "post_event_decision",
+        "event_id": "evt_e8aa3557c0",
+        "rationale": "호재 공개 후 일부 차익실현으로 이벤트 위험을 축소",
+        "confidence": 64,
+        "submitted_at": "2026-08-26T14:07:01.488064",
+        "price": 264500,
+        "gross_amount": 1322500,
+        "fee": 198,
+        "tax": 2380,
+        "realized_pnl": 32422
+      },
+      {
+        "order_id": "ord_20de1a98cd",
+        "side": "BUY",
+        "quantity": 5,
+        "status": "filled",
+        "phase": "pre_event_decision",
+        "event_id": "evt_dc9047f71b",
+        "rationale": "규제 발표 전 변동성을 감수하되 비중을 제한해 추가 진입",
+        "confidence": 42,
+        "submitted_at": "2026-08-26T14:07:25.919176",
+        "price": 267500,
+        "gross_amount": 1337500,
+        "fee": 201,
+        "tax": 0,
+        "realized_pnl": 0
+      },
+      {
+        "order_id": "ord_5ce45b0206",
+        "side": "SELL",
+        "quantity": 20,
+        "status": "filled",
+        "phase": "post_event_decision",
+        "event_id": "evt_dc9047f71b",
+        "rationale": "규제 강도가 투자 전제를 훼손해 잔여 포지션 정리",
+        "confidence": 78,
+        "submitted_at": "2026-08-26T14:07:53.759887",
+        "price": 265500,
+        "gross_amount": 5310000,
+        "fee": 796,
+        "tax": 9558,
+        "realized_pnl": 99646
+      }
+    ],
+    "agent_rounds": [
+      {
+        "round_id": "rnd_5e11bb5736",
+        "phase": "inter_event",
+        "label": "2026-08-25 · 이벤트 전 자율거래",
+        "market_date": "2026-08-25",
+        "previous_price": 257000,
+        "price": 257500,
+        "return_pct": 0.1946,
+        "order_imbalance": -1.0,
+        "market_pressure": -0.052573,
+        "impact_signal": -0.052573,
+        "target_return_pct": 0.2817,
+        "max_round_capacity": 4521774725,
+        "buy_notional": 0,
+        "sell_notional": 237725000,
+        "persona_orders": [
+          {
+            "persona_id": "retail_001",
+            "side": "HOLD",
+            "allocation_pct": 0.0,
+            "confidence": 60,
+            "rationale": "모멘텀 전략가로서 기대감이 있지만, 공개된 신호('기대와 경계 엇갈림')의 모호성과 불확실성으로 인해 추가 매수보다는 기존 포지션 유지 선택. 리스크 허용도(0.842)가 높으나, 이벤트 전일이라는 점에서 과감한 진입은 자제.",
+            "group": "retail",
+            "strategy": "momentum",
+            "quantity": 0,
+            "notional": 0,
+            "decision_source": "llm",
+            "filled_quantity": 0,
+            "fill_price": null
+          },
+          {
+            "persona_id": "foreign_001",
+            "side": "SELL",
+            "allocation_pct": 0.03,
+            "confidence": 70,
+            "rationale": "환율 민감도 전략(FX sensitive)과 단기 변동성 관리 필요성으로 인해 소폭 매도 결정. 리스크 허용도(0.66)는 중간 수준이나, 정보 불균형 시 손실 방어를 우선시함.",
+            "group": "foreign",
+            "strategy": "fx_sensitive",
+            "quantity": 925,
+            "notional": 237725000,
+            "decision_source": "llm",
+            "filled_quantity": 925,
+            "fill_price": 257500
+          },
+          {
+            "persona_id": "institution_001",
+            "side": "HOLD",
+            "allocation_pct": 0.0,
+            "confidence": 65,
+            "rationale": "단기 흐름 전략(Short-term flow)가 방향성을 주지 못하는 현재 상황에서, 거래량 돌파 신호가 나타나기 전까지 포지션 유지. 이벤트 발표 후 흐름을 타기 위해 유동성 확보 중.",
+            "group": "institution",
+            "strategy": "short_term_flow",
+            "quantity": 0,
+            "notional": 0,
+            "decision_source": "llm",
+            "filled_quantity": 0,
+            "fill_price": null
+          },
+          {
+            "persona_id": "pension_001",
+            "side": "HOLD",
+            "allocation_pct": 0.0,
+            "confidence": 85,
+            "rationale": "저변동성 전략(Low volatility)에 충실. 이벤트 전 변동성 확대를 피하기 위해 매매를 중단하고 기존 포지션을 유지. 리스크 허용도(0.333)가 매우 낮아 보수적 접근 고수.",
+            "group": "pension",
+            "strategy": "low_volatility",
+            "quantity": 0,
+            "notional": 0,
+            "decision_source": "llm",
+            "filled_quantity": 0,
+            "fill_price": null
+          }
+        ],
+        "market_summary": "삼성전자(005930)는 AI 반도체 공급계약 발표 전 날인 2026년 8월 25일, 257,000원에서 횡보하며 불확실성 속 균형을 잡고 있다. 공개된 신호는 기대와 경계가 공존함을 시사하며, 주요 투자자 그룹은 리스크 관리에 집중하고 있다. 외국인 및 기관은 변동성 대비 포지션 유지에 주력하는 반면, 연기금은 보수적 접근을 유지한다.",
+        "observations": [
+          {
+            "investor_group": "retail",
+            "investor_label": "개인 투자자",
+            "platform": "reddit",
+            "sentiment": 0.3,
+            "engagement": 450,
+            "content": "AI 계약 소식에 기대감은 있지만, 이미 주가에 반영되지 않았을까 걱정도 된다. 오늘은 무난하게 보유한다.",
+            "rationale": "모멘텀 전략가로서 단기 상승 기대감이 있으나, 신호의 모호성으로 인해 과감한 매수를 자제하고观望(관망) 성향이 강함."
+          },
+          {
+            "investor_group": "retail",
+            "investor_label": "개인 투자자",
+            "platform": "x",
+            "sentiment": -0.1,
+            "engagement": 320,
+            "content": "시장 기대와 경계가 엇갈린다고 하니, 내일 발표 전에는 손절가 근처에서 방어하는 게 낫겠다.",
+            "rationale": "불확실성 증가에 따른 방어적 심리로, 일부 이익 실현 또는 손절 고려 신호."
+          },
+          {
+            "investor_group": "foreign",
+            "investor_label": "외국 기관",
+            "platform": "reddit",
+            "sentiment": 0.1,
+            "engagement": 1200,
+            "content": "Korea tech sector remains a key allocation. Waiting for clarity on the AI chip contract size before adjusting FX-hedged positions.",
+            "rationale": "환율 민감도 전략에 따라, 명확한 정보(계약 규모)가 나오기까지 포지션 조정 없이 현상 유지(HOLD)를 선호함."
+          },
+          {
+            "investor_group": "foreign",
+            "investor_label": "외국 기관",
+            "platform": "x",
+            "sentiment": -0.2,
+            "engagement": 1500,
+            "content": "Volatility is expected to spike pre-announcement. Reducing exposure slightly to manage risk, but long-term thesis intact.",
+            "rationale": "단기 변동성 관리 차원에서 소폭 매도(SELL) 또는 포지션 축소 의도."
+          },
+          {
+            "investor_group": "institution",
+            "investor_label": "국내 기관",
+            "platform": "reddit",
+            "sentiment": 0.0,
+            "engagement": 800,
+            "content": "Short-term flow is neutral. We are monitoring volume for breakout signals but holding current positions until the event.",
+            "rationale": "단기 흐름 전략가로서 방향성 없는 시장에서는 거래량을 관찰하며 포지션 유지(HOLD) 결정."
+          },
+          {
+            "investor_group": "institution",
+            "investor_label": "국내 기관",
+            "platform": "x",
+            "sentiment": 0.2,
+            "engagement": 950,
+            "content": "Positive sentiment on AI infrastructure long-term. If the contract is larger than expected, we will add to positions tomorrow.",
+            "rationale": "장기적 호재에 대한 기대감으로, 현재는 매수(BUY)를 유보하고 호재 발생 시 대응할 유동성 확보 중(실제 주문에서는 소폭 매수 또는 HOLD)."
+          },
+          {
+            "investor_group": "pension",
+            "investor_label": "연기금",
+            "platform": "reddit",
+            "sentiment": 0.0,
+            "engagement": 600,
+            "content": "Low volatility strategy dictates holding steady. No need to trade around an event with mixed signals.",
+            "rationale": "저변동성 전략에 따라 변동성 확대를 피하기 위해 포지션 유지(HOLD) 및 현금 비중 유지."
+          },
+          {
+            "investor_group": "pension",
+            "investor_label": "연기금",
+            "platform": "x",
+            "sentiment": 0.1,
+            "engagement": 550,
+            "content": "Stable dividend yield and strong fundamentals support our position. Event risk is managed by our asset allocation.",
+            "rationale": "기본적 분석과 배당 수익률에 기반한 장기 보유 의도. 단기 이벤트에 영향 받지 않음(HOLD)."
+          }
+        ],
+        "risk_flags": [
+          "발표 전 변동성 확대 가능성",
+          "공급계약 규모가 시장 기대치에 미치지 못할 경우 매도 압력",
+          "외국인 환율 민감도 전략으로 인한 급변동 가능성"
+        ],
+        "newly_released_signals": [
+          {
+            "signal_id": "sig_8351c5fac2",
+            "sequence": 1,
+            "release_date": "2026-08-25",
+            "days_before": 1,
+            "channel": "market_expectation",
+            "audience": "all",
+            "reliability": 0.62,
+            "content": "발표를 앞두고 계약 규모에 대한 기대와 경계가 엇갈린다.",
+            "event_id": "evt_e8aa3557c0",
+            "event_sequence": 1
+          }
+        ]
+      },
+      {
+        "round_id": "rnd_280e88865c",
+        "phase": "event_reaction",
+        "label": "2026-08-26 · EVENT 1 · 대규모 AI 반도체 공급계약 체결",
+        "market_date": "2026-08-26",
+        "previous_price": 257500,
+        "price": 264500,
+        "return_pct": 2.7184,
+        "order_imbalance": 1.0,
+        "market_pressure": 0.196392,
+        "impact_signal": 0.443161,
+        "target_return_pct": 2.6957,
+        "max_round_capacity": 4526110750,
+        "buy_notional": 888890000,
+        "sell_notional": 0,
+        "persona_orders": [
+          {
+            "persona_id": "retail_001",
+            "side": "BUY",
+            "allocation_pct": 0.045,
+            "confidence": 92,
+            "rationale": "강한 모멘텀과 뉴스의 긍정적 영향으로 추격 매수. 높은 위험 감수성 활용.",
+            "group": "retail",
+            "strategy": "momentum",
+            "quantity": 14,
+            "notional": 3605000,
+            "decision_source": "llm",
+            "filled_quantity": 14,
+            "fill_price": 264500
+          },
+          {
+            "persona_id": "foreign_001",
+            "side": "BUY",
+            "allocation_pct": 0.025,
+            "confidence": 75,
+            "rationale": "장기 계약의 안정성 평가. 환율 리스크를 고려해 신중한 매수 진행.",
+            "group": "foreign",
+            "strategy": "fx_sensitive",
+            "quantity": 1451,
+            "notional": 373632500,
+            "decision_source": "llm",
+            "filled_quantity": 1451,
+            "fill_price": 264500
+          },
+          {
+            "persona_id": "institution_001",
+            "side": "BUY",
+            "allocation_pct": 0.035,
+            "confidence": 80,
+            "rationale": "단기 흐름과 기본적 호재에 따른 포트폴리오 가중치 증가. 유동성 확보 필요.",
+            "group": "institution",
+            "strategy": "short_term_flow",
+            "quantity": 1987,
+            "notional": 511652500,
+            "decision_source": "llm",
+            "filled_quantity": 1987,
+            "fill_price": 264500
+          },
+          {
+            "persona_id": "pension_001",
+            "side": "HOLD",
+            "allocation_pct": 0.0,
+            "confidence": 60,
+            "rationale": "저변동성 전략 유지. 현재 보유 포지션 유지 및 추가 매수 자제.",
+            "group": "pension",
+            "strategy": "low_volatility",
+            "quantity": 0,
+            "notional": 0,
+            "decision_source": "llm",
+            "filled_quantity": 0,
+            "fill_price": null
+          }
+        ],
+        "market_summary": "삼성전자의 대규모 AI 반도체 공급계약 체결 소식이 시장에 강세 심리를 유발하고 있다. 특히 '기대치를 웃도는' 장기 계약이라는 점은 기관과 외국인 투자자에게 중장기 성장성을 입증하는 신호로 작용하며, 모멘텀 전략을 취하는 개인 투자자들도 추세를 따라 진입하려는 움직임을 보이고 있다.",
+        "observations": [
+          {
+            "investor_group": "retail",
+            "investor_label": "개인 투자자",
+            "platform": "reddit",
+            "sentiment": 0.85,
+            "engagement": 8500,
+            "content": "삼성전자, AI 반도체 계약 또 땡겼다! 주가 30만 원 갈 것 같다. 매수 매수 매수!",
+            "rationale": "단기 모멘텀과 FOMO(놓칠까 봐 두려움) 심리에 기반한 강한 긍정적 반응."
+          },
+          {
+            "investor_group": "retail",
+            "investor_label": "개인 투자자",
+            "platform": "x",
+            "sentiment": 0.75,
+            "engagement": 6200,
+            "content": "이번 계약 규모가 어마어마한데, 차트 보면 지지선 잘 지키고 있다. 추가 상승 모멘텀 기대.",
+            "rationale": "기술적 분석과 뉴스의 시너지를 긍정적으로 평가."
+          },
+          {
+            "investor_group": "foreign",
+            "investor_label": "외국 기관",
+            "platform": "reddit",
+            "sentiment": 0.6,
+            "engagement": 4100,
+            "content": "Samsung's long-term AI chip deal is a solid fundamental win. Reduces execution risk for next 2 years.",
+            "rationale": "장기 계약의 안정성(reduced risk)을 중시하는 외국인 투자자의 논리적 긍정."
+          },
+          {
+            "investor_group": "foreign",
+            "investor_label": "외국 기관",
+            "platform": "x",
+            "sentiment": 0.5,
+            "engagement": 3800,
+            "content": "Good news for revenue visibility, but watching USD/KRW impact. If KRW strengthens, margin pressure might offset gains.",
+            "rationale": "환율 리스크를 고려한 신중한 긍정. 외환 민감도 전략 반영."
+          },
+          {
+            "investor_group": "institution",
+            "investor_label": "국내 기관",
+            "platform": "reddit",
+            "sentiment": 0.7,
+            "engagement": 2900,
+            "content": "AI 반도체 수요 구조적 증가를 확인했다. 단기 변동성은 있겠지만 포트폴리오 가중치 조정 필요.",
+            "rationale": "기관으로서의 포트폴리오 재균형 필요성을 인지한 긍정적 평가."
+          },
+          {
+            "investor_group": "institution",
+            "investor_label": "국내 기관",
+            "platform": "x",
+            "sentiment": 0.65,
+            "engagement": 3200,
+            "content": "Contract details matter more than headline. Assuming margins are healthy, this justifies a re-rating.",
+            "rationale": "마진 개선 가능성을 가정하며 기업 가치 재평가(re-rating)를 기대하는 관점."
+          },
+          {
+            "investor_group": "pension",
+            "investor_label": "연기금",
+            "platform": "reddit",
+            "sentiment": 0.4,
+            "engagement": 1500,
+            "content": "장기 투자 관점에서 안정적인 수익원 확보는 좋지만, 단기 급등 시 매도 검토는 불가피할 수 있음.",
+            "rationale": "저변동성 전략으로, 급등 시 차익 실현 가능성을 염두에 둔 신중한 긍정."
+          },
+          {
+            "investor_group": "pension",
+            "investor_label": "연기금",
+            "platform": "x",
+            "sentiment": 0.3,
+            "engagement": 1200,
+            "content": "Fundamentals are improving, but valuation is getting stretched. Hold current positions, avoid chasing.",
+            "rationale": "밸류에이션 부담을 고려한 호들(Hold) 및 추격 매수 회피 전략."
+          }
+        ],
+        "risk_flags": [
+          "단기 과열 가능성",
+          "실적 반영 속도 불확실성",
+          "외국인 환율 민감도 변동"
+        ]
+      },
+      {
+        "round_id": "rnd_ca068f60a7",
+        "phase": "inter_event",
+        "label": "2026-08-27 · 이벤트 전 자율거래",
+        "market_date": "2026-08-27",
+        "previous_price": 264500,
+        "price": 267500,
+        "return_pct": 1.1342,
+        "order_imbalance": 1.0,
+        "market_pressure": 0.061937,
+        "impact_signal": 0.061937,
+        "target_return_pct": 1.1522,
+        "max_round_capacity": 4586491350,
+        "buy_notional": 284073000,
+        "sell_notional": 0,
+        "persona_orders": [
+          {
+            "persona_id": "retail_001",
+            "side": "BUY",
+            "allocation_pct": 0.03,
+            "confidence": 75,
+            "rationale": "모멘텀 전략 및 상승 추세에 편승하기 위해 소액 매수. 이벤트 전 소폭 상승 기대.",
+            "group": "retail",
+            "strategy": "momentum",
+            "quantity": 9,
+            "notional": 2380500,
+            "decision_source": "llm",
+            "filled_quantity": 9,
+            "fill_price": 267500
+          },
+          {
+            "persona_id": "foreign_001",
+            "side": "HOLD",
+            "allocation_pct": 0.0,
+            "confidence": 60,
+            "rationale": "정책 불확실성과 환율 리스크로 인해 공격적 매수 자제. 현재 대규모 포지션 유지.",
+            "group": "foreign",
+            "strategy": "fx_sensitive",
+            "quantity": 0,
+            "notional": 0,
+            "decision_source": "llm",
+            "filled_quantity": 0,
+            "fill_price": null
+          },
+          {
+            "persona_id": "institution_001",
+            "side": "BUY",
+            "allocation_pct": 0.02,
+            "confidence": 70,
+            "rationale": "단기 유동성 흐름과 AI 수혜 기대감에 따라 모멘텀 추종 매수. 이벤트 전 포지션 강화.",
+            "group": "institution",
+            "strategy": "short_term_flow",
+            "quantity": 1065,
+            "notional": 281692500,
+            "decision_source": "llm",
+            "filled_quantity": 1065,
+            "fill_price": 267500
+          },
+          {
+            "persona_id": "pension_001",
+            "side": "HOLD",
+            "allocation_pct": 0.0,
+            "confidence": 85,
+            "rationale": "저변동성 전략 및 자본 보전 우선으로 인해 거래 자제. 현재 고비중 포지션 유지.",
+            "group": "pension",
+            "strategy": "low_volatility",
+            "quantity": 0,
+            "notional": 0,
+            "decision_source": "llm",
+            "filled_quantity": 0,
+            "fill_price": null
+          }
+        ],
+        "market_summary": "삼성전자는 264,500원에서 거래되며, AI 반도체 공급계약 체결로 인한 상승 모멘텀이 유지되고 있다. 8월 28일 반도체 수출정책 발표를 앞두고 불확실성이 존재하나, 현재 공개된 신호는 '세부 범위 미확정'으로 중립적~약간 긍정적 관측이다. 기관과 외국인은 대규모 포지션을 유지하며 모멘텀을 타는 중이며, 개인은 추세를 따라가고 있다. 연기금은 변동성 회피 성향이 강해 소극적 태도를 보인다.",
+        "observations": [
+          {
+            "investor_group": "retail",
+            "investor_label": "개인 투자자",
+            "platform": "reddit",
+            "sentiment": 0.6,
+            "engagement": 4500,
+            "content": "AI 계약 체결 후 상승세 잘 타고 있네. 내일 수출정책 나오면 더 오를까? 모멘텀 따라 조금 더 가져볼까?",
+            "rationale": "최근 상승 추세(모멘텀)에 대한 확신이 높으며, 이벤트 전 소폭 매수 또는 보유 선호"
+          },
+          {
+            "investor_group": "retail",
+            "investor_label": "개인 투자자",
+            "platform": "x",
+            "sentiment": 0.4,
+            "engagement": 3200,
+            "content": "수출정책이 강화된다는 소문만 돌고 있어. 구체적인 게 없으니 너무 무모하게追涨하진 말자. 하지만 흐름은 좋으니 적당히.",
+            "rationale": "정보의 불확실성을 인지하지만, 현재 상승 추세에 편승하려는 심리"
+          },
+          {
+            "investor_group": "foreign",
+            "investor_label": "외국 기관",
+            "platform": "reddit",
+            "sentiment": 0.2,
+            "engagement": 800,
+            "content": "Korea export policy uncertainty remains. AI demand is strong, but policy risk adds volatility. Holding for now, watching closely.",
+            "rationale": "AI 수요는 긍정적이지만, 정책 불확실성으로 인해 공격적 매수는 자제하고 현재 포지션 유지"
+          },
+          {
+            "investor_group": "foreign",
+            "investor_label": "외국 기관",
+            "platform": "x",
+            "sentiment": 0.0,
+            "engagement": 1500,
+            "content": "Semiconductor sector in Korea is a key play, but currency fluctuations and policy details need careful monitoring. No immediate direction change.",
+            "rationale": "환율 및 정책 리스크를 고려하여 중립적 관점 유지"
+          },
+          {
+            "investor_group": "institution",
+            "investor_label": "국내 기관",
+            "platform": "reddit",
+            "sentiment": 0.5,
+            "engagement": 6000,
+            "content": "단기 흐름이 강하다. AI 관련 수혜주가 주목받으니 유동성 따라 움직이는 게 낫다. 내일 발표 전까지 포지션 유지 후 판단.",
+            "rationale": "단기 유동성 흐름에 민감하게 반응하며, 모멘텀 추종 전략 유지"
+          },
+          {
+            "investor_group": "institution",
+            "investor_label": "국내 기관",
+            "platform": "x",
+            "sentiment": 0.3,
+            "engagement": 4200,
+            "content": "Export policy briefing is a key catalyst. If it aligns with AI supply chain strength, further upside is possible. Short-term flow remains positive.",
+            "rationale": "이벤트가 단기 흐름에 긍정적 영향을 줄 것으로 예상하여 매수 또는 보유 유지"
+          },
+          {
+            "investor_group": "pension",
+            "investor_label": "연기금",
+            "platform": "reddit",
+            "sentiment": -0.1,
+            "engagement": 1200,
+            "content": "변동성이 큰 이벤트 전이라 신중해야 한다. 장기 관점에서 우량하지만, 단기 급등은 리스크다. 현재 비중 유지.",
+            "rationale": "저변동성 전략에 따라 과도한 추종 매수를 피하고 현재 포지션 고수"
+          },
+          {
+            "investor_group": "pension",
+            "investor_label": "연기금",
+            "platform": "x",
+            "sentiment": -0.2,
+            "engagement": 900,
+            "content": "Policy uncertainty introduces short-term volatility. Pension funds prioritize capital preservation over short-term gains. Holding steady.",
+            "rationale": "자본 보전을 최우선으로 하여 단기 변동성 회피"
+          }
+        ],
+        "risk_flags": [
+          "수출정책의 세부 범위가 예상보다 제한적일 경우 조정 가능성",
+          "이벤트 전일인 현재 시점에서 일부 차익실현 매물 출회 가능성",
+          "외국인 투자자의 환율 민감도로 인한 단기 변동성 확대"
+        ],
+        "newly_released_signals": [
+          {
+            "signal_id": "sig_49432049a0",
+            "sequence": 1,
+            "release_date": "2026-08-27",
+            "days_before": 1,
+            "channel": "news",
+            "audience": "all",
+            "reliability": 0.7,
+            "content": "수출정책이 강화될 수 있다는 보도가 나오지만 세부 범위는 확정되지 않았다.",
+            "event_id": "evt_dc9047f71b",
+            "event_sequence": 2
+          }
+        ]
+      },
+      {
+        "round_id": "rnd_a6dbe3c972",
+        "phase": "event_reaction",
+        "label": "2026-08-28 · EVENT 2 · 첨단 반도체 수출규제 강화",
+        "market_date": "2026-08-28",
+        "previous_price": 267500,
+        "price": 265500,
+        "return_pct": -0.7477,
+        "order_imbalance": -1.0,
+        "market_pressure": -0.130361,
+        "impact_signal": -0.361055,
+        "target_return_pct": -0.6883,
+        "max_round_capacity": 4612886550,
+        "buy_notional": 0,
+        "sell_notional": 601340000,
+        "persona_orders": [
+          {
+            "persona_id": "retail_001",
+            "side": "SELL",
+            "allocation_pct": 0.03,
+            "confidence": 75,
+            "rationale": "공포 심리와 부정적 뉴스에 민감한 모멘텀 전략가로서, 단기 하락 가능성을 우려하여 소폭의 지분 매도를 통해 리스크를 축소한다.",
+            "group": "retail",
+            "strategy": "momentum",
+            "quantity": 3,
+            "notional": 802500,
+            "decision_source": "llm",
+            "filled_quantity": 3,
+            "fill_price": 265500
+          },
+          {
+            "persona_id": "foreign_001",
+            "side": "SELL",
+            "allocation_pct": 0.04,
+            "confidence": 80,
+            "rationale": "FX 민감성 및 지리적 리스크를 고려하여, 수출규제 강화로 인한 수익성 악화를 피하기 위해 포트폴리오 비중을 조정하는 매도를 실행한다.",
+            "group": "foreign",
+            "strategy": "fx_sensitive",
+            "quantity": 1254,
+            "notional": 335445000,
+            "decision_source": "llm",
+            "filled_quantity": 1254,
+            "fill_price": 265500
+          },
+          {
+            "persona_id": "institution_001",
+            "side": "SELL",
+            "allocation_pct": 0.02,
+            "confidence": 65,
+            "rationale": "단기 흐름(Short-term flow) 전략에 따라 시장의 부정적 반응을 반영하여 소폭의 매도를 통해 유동성 위험을 관리한다.",
+            "group": "institution",
+            "strategy": "short_term_flow",
+            "quantity": 991,
+            "notional": 265092500,
+            "decision_source": "llm",
+            "filled_quantity": 991,
+            "fill_price": 265500
+          },
+          {
+            "persona_id": "pension_001",
+            "side": "HOLD",
+            "allocation_pct": 0.0,
+            "confidence": 90,
+            "rationale": "저변동성(Low volatility) 전략과 장기 투자 관점을 고수하며, 단기적인 규제 뉴스에 따른 매매는 실행하지 않고 현재 포지션을 유지한다.",
+            "group": "pension",
+            "strategy": "low_volatility",
+            "quantity": 0,
+            "notional": 0,
+            "decision_source": "llm",
+            "filled_quantity": 0,
+            "fill_price": null
+          }
+        ],
+        "market_summary": "첨단 반도체 수출규제 강화 발표로 인해 시장의 불확실성이 급증하여 단기적인 매도 압력이 형성되고 있다. 특히 해외 매출 의존도가 높은 반도체 섹터에 대한 우려가 커지며, 소액 투자자들은 패닉 셀링을, 외국인 및 기관은 헤지 또는 부분 매도를 진행할 것으로 보인다. 연금투자는 방어적 성향으로 인해 변동성을 피하고 있다.",
+        "observations": [
+          {
+            "investor_group": "retail",
+            "investor_label": "개인 투자자",
+            "platform": "reddit",
+            "sentiment": -0.8,
+            "engagement": 8500,
+            "content": "수출규제 강화라니 또 이런 소식이... 삼성전자 주가 대폭락할 것 같다. 당장 매도해야 하나? 25만 원 밑으로 떨어질까 봐 두렵다.",
+            "rationale": "소액 투자자들은 정보의 비대칭성과 공포 심리로 인해 즉각적인 손절매 또는观望(관망) 심리가 우세하다. 부정적 뉴스에 대한 반응이 민감하게 작용한다."
+          },
+          {
+            "investor_group": "retail",
+            "investor_label": "개인 투자자",
+            "platform": "x",
+            "sentiment": -0.6,
+            "engagement": 6200,
+            "content": "반도체 수출규제? 예전에도 그랬는데 그때는 반등했잖아. 이번에도 괜찮지 않을까? 하지만 마음이 불안하네. 조금 더 지켜보자.",
+            "rationale": "일부 소액 투자자는 과거의 반등 경험을 참조하며 낙관적 관측을 시도하지만, 현재 시장의 부정적 정서 때문에 확신 없는 상태를 보인다."
+          },
+          {
+            "investor_group": "foreign",
+            "investor_label": "외국 기관",
+            "platform": "reddit",
+            "sentiment": -0.9,
+            "engagement": 9200,
+            "content": "Geopolitical risk on semiconductors is spiking. Samsung's export controls are a major headwind for Q3 earnings. Expecting significant outflows from KOSPI tech stocks. Selling now to preserve capital.",
+            "rationale": "외국인 투자자들은 지리적 리스크와 수익성 악화를 우려하며 방어적 포지셔닝을 취한다. 즉각적인 매도를 통해 리스크를 축소하려는 경향이 강하다."
+          },
+          {
+            "investor_group": "foreign",
+            "investor_label": "외국 기관",
+            "platform": "x",
+            "sentiment": -0.7,
+            "engagement": 7800,
+            "content": "Korean semiconductor sector under pressure due to new export restrictions. Not changing long-term thesis yet, but trimming exposure to manage volatility. #KOSPI #Samsung",
+            "rationale": "외국인 투자자들은 장기 투자 논리는 유지하되, 단기 변동성 관리를 위해 포지션을 축소한다. 완전한 청산보다는 부분 매도를 선호한다."
+          },
+          {
+            "investor_group": "institution",
+            "investor_label": "국내 기관",
+            "platform": "reddit",
+            "sentiment": -0.5,
+            "engagement": 5400,
+            "content": "수출규제 영향이 예상보다 클 수 있다. 단기적으로 기관들의 매도 물량이 나올 수 있으니 주의해야 한다. 하지만 저평가된 구간이기도 해서 점진적인 매수 기회일 수도 있다.",
+            "rationale": "기관 투자자들은 중립적이지만 부정적인 시각을 우위에 둔다. 단기 흐름을 따라 매도할지, 아니면 저평가 매수를 할지 고민하는 상태로, 현재는 리스크 회피 성향이 강하다."
+          },
+          {
+            "investor_group": "institution",
+            "investor_label": "국내 기관",
+            "platform": "x",
+            "sentiment": -0.4,
+            "engagement": 4100,
+            "content": "Regulatory risks in semiconductor exports are pricing in. We are monitoring the impact on margins. Short-term flow might be negative, but fundamental value remains. Cautious stance.",
+            "rationale": "기관 투자자들은 펀더멘털 가치를 인정하지만, 단기적인 규제 리스크에 대해 신중한 태도를 유지한다. 즉각적인 매수보다는 관망 또는 소폭 매도를 고려한다."
+          },
+          {
+            "investor_group": "pension",
+            "investor_label": "연기금",
+            "platform": "reddit",
+            "sentiment": -0.2,
+            "engagement": 2300,
+            "content": "장기 투자 관점에서는 변동성에 흔들리지 않아야 한다. 수출규제라는 외부 요인보다는 기업의 근본적인 경쟁력을 믿고持有(보유)한다.",
+            "rationale": "연금투자는 낮은 위험 허용도와 장기 투자 전략을 따르므로, 단기적인 뉴스에 휩쓸리지 않고 현재 포지션을 유지하려는 경향이 강하다."
+          },
+          {
+            "investor_group": "pension",
+            "investor_label": "연기금",
+            "platform": "x",
+            "sentiment": -0.1,
+            "engagement": 1800,
+            "content": "Low volatility strategy remains intact. Regulatory news is noise in the long run. Holding position. #LongTermInvesting",
+            "rationale": "연금투자는 변동성 최소화를 목표로 하므로, 현재 보유 주식을 매도하지 않고 유지하는 것이 전략에 부합한다. 추가 매수는 리스크 관점에서 자제한다."
+          }
+        ],
+        "risk_flags": [
+          "수출규제 강도에 따른 추가 하락 가능성",
+          "외국인의 대규모 자금 이탈 시 유동성 위기",
+          "기관들의 단기 흐름 전환으로 인한 변동성 확대"
+        ]
+      }
+    ],
+    "price_history": [
+      {
+        "step": 0,
+        "label": "시나리오 시작",
+        "phase": "initial",
+        "price": 257000
+      },
+      {
+        "step": 1,
+        "label": "2026-08-25 · 이벤트 전 자율거래",
+        "phase": "inter_event",
+        "price": 257500,
+        "market_date": "2026-08-25",
+        "return_pct": 0.1946
+      },
+      {
+        "step": 2,
+        "label": "2026-08-26 · EVENT 1 · 대규모 AI 반도체 공급계약 체결",
+        "phase": "event_reaction",
+        "price": 264500,
+        "market_date": "2026-08-26",
+        "return_pct": 2.7184
+      },
+      {
+        "step": 3,
+        "label": "2026-08-27 · 이벤트 전 자율거래",
+        "phase": "inter_event",
+        "price": 267500,
+        "market_date": "2026-08-27",
+        "return_pct": 1.1342
+      },
+      {
+        "step": 4,
+        "label": "2026-08-28 · EVENT 2 · 첨단 반도체 수출규제 강화",
+        "phase": "event_reaction",
+        "price": 265500,
+        "market_date": "2026-08-28",
+        "return_pct": -0.7477
+      }
+    ],
+    "impact_model": {
+      "method": "historical_rms_x_order_imbalance",
+      "sample_days": 159,
+      "return_samples": 158,
+      "daily_rms_pct": 5.6408,
+      "absolute_return_p90_pct": 8.9679,
+      "return_distribution_pct": [
+        -13.385827,
+        -12.305516,
+        -11.73757,
+        -10.701754,
+        -10.182371,
+        -9.884527,
+        -9.062003,
+        -8.765653,
+        -8.761905,
+        -8.703375,
+        -8.614865,
+        -7.821229,
+        -7.81084,
+        -7.592593,
+        -6.918239,
+        -6.569709,
+        -6.401138,
+        -6.300813,
+        -6.292835,
+        -6.25,
+        -6.055901,
+        -5.907173,
+        -5.838323,
+        -5.795387,
+        -5.299861,
+        -5.227273,
+        -5.161656,
+        -4.860088,
+        -4.708995,
+        -4.313725,
+        -3.83693,
+        -3.087886,
+        -2.746149,
+        -2.496533,
+        -2.442997,
+        -2.433628,
+        -2.427184,
+        -2.344828,
+        -2.341671,
+        -2.337229,
+        -2.276708,
+        -2.227171,
+        -2.185792,
+        -1.957295,
+        -1.892042,
+        -1.77453,
+        -1.560284,
+        -1.157025,
+        -1.113586,
+        -1.105263,
+        -1.104972,
+        -1.046798,
+        -0.864553,
+        -0.719424,
+        -0.694444,
+        -0.689655,
+        -0.688073,
+        -0.684932,
+        -0.548628,
+        -0.439422,
+        -0.4329,
+        -0.369004,
+        -0.360577,
+        -0.222099,
+        -0.143885,
+        -0.141243,
+        -0.13132,
+        -0.124456,
+        0.0,
+        0.052632,
+        0.144092,
+        0.18018,
+        0.181488,
+        0.208768,
+        0.21692,
+        0.268637,
+        0.334728,
+        0.579151,
+        0.57929,
+        0.955224,
+        0.980392,
+        1.020408,
+        1.117616,
+        1.206273,
+        1.455767,
+        1.511879,
+        1.525513,
+        1.75,
+        1.760746,
+        1.780415,
+        1.792115,
+        1.801802,
+        1.803607,
+        1.818182,
+        1.825013,
+        1.87291,
+        1.962209,
+        2.067669,
+        2.097902,
+        2.179177,
+        2.222222,
+        2.277904,
+        2.425373,
+        2.5,
+        2.517986,
+        2.56593,
+        2.675585,
+        2.736318,
+        2.746365,
+        2.755697,
+        2.833787,
+        2.961433,
+        3.080569,
+        3.218391,
+        3.295129,
+        3.339882,
+        3.405573,
+        3.474635,
+        3.626943,
+        3.646833,
+        3.705693,
+        3.874539,
+        3.881701,
+        4.130435,
+        4.225352,
+        4.372197,
+        4.496124,
+        4.617605,
+        4.856512,
+        4.86522,
+        4.892368,
+        4.918033,
+        5.286344,
+        5.442177,
+        5.843072,
+        6.147541,
+        6.273764,
+        6.331471,
+        6.436234,
+        6.680585,
+        7.124682,
+        7.125307,
+        7.172644,
+        7.470817,
+        7.529654,
+        7.859532,
+        8.216783,
+        8.299712,
+        8.514493,
+        8.967851,
+        9.494949,
+        9.83871,
+        10.094637,
+        11.26597,
+        11.369681,
+        13.397129,
+        14.408602,
+        26.811594
+      ],
+      "history_start": "2025-12-29",
+      "history_end": "2026-08-24",
+      "scenario_price_method": "empirical_return_quantile_10_90_by_order_imbalance"
+    },
+    "settings": {
+      "fee_rate": 0.00015,
+      "sell_tax_rate": 0.0018,
+      "slippage_bps": 5.0
+    },
+    "decision_log": [
+      {
+        "event_id": "evt_e8aa3557c0",
+        "phase": "pre_event_decision",
+        "user_fills": [
+          {
+            "order_id": "ord_d95cbdb834",
+            "side": "BUY",
+            "quantity": 20,
+            "status": "filled",
+            "phase": "pre_event_decision",
+            "event_id": "evt_e8aa3557c0",
+            "rationale": "공급계약 기대가 있지만 불확실성을 고려해 자산 일부만 진입",
+            "confidence": 58,
+            "submitted_at": "2026-08-26T14:06:39.339545",
+            "price": 257500,
+            "gross_amount": 5150000,
+            "fee": 772,
+            "tax": 0,
+            "realized_pnl": 0
+          }
+        ],
+        "price_before": 257500,
+        "price_after": 264500
+      },
+      {
+        "event_id": "evt_e8aa3557c0",
+        "phase": "post_event_decision",
+        "user_fills": [
+          {
+            "order_id": "ord_20a8c23ccd",
+            "side": "SELL",
+            "quantity": 5,
+            "status": "filled",
+            "phase": "post_event_decision",
+            "event_id": "evt_e8aa3557c0",
+            "rationale": "호재 공개 후 일부 차익실현으로 이벤트 위험을 축소",
+            "confidence": 64,
+            "submitted_at": "2026-08-26T14:07:01.488064",
+            "price": 264500,
+            "gross_amount": 1322500,
+            "fee": 198,
+            "tax": 2380,
+            "realized_pnl": 32422
+          }
+        ],
+        "price_after_autonomous": 264500
+      },
+      {
+        "event_id": "evt_dc9047f71b",
+        "phase": "pre_event_decision",
+        "user_fills": [
+          {
+            "order_id": "ord_20de1a98cd",
+            "side": "BUY",
+            "quantity": 5,
+            "status": "filled",
+            "phase": "pre_event_decision",
+            "event_id": "evt_dc9047f71b",
+            "rationale": "규제 발표 전 변동성을 감수하되 비중을 제한해 추가 진입",
+            "confidence": 42,
+            "submitted_at": "2026-08-26T14:07:25.919176",
+            "price": 267500,
+            "gross_amount": 1337500,
+            "fee": 201,
+            "tax": 0,
+            "realized_pnl": 0
+          }
+        ],
+        "price_before": 267500,
+        "price_after": 265500
+      },
+      {
+        "event_id": "evt_dc9047f71b",
+        "phase": "post_event_decision",
+        "user_fills": [
+          {
+            "order_id": "ord_5ce45b0206",
+            "side": "SELL",
+            "quantity": 20,
+            "status": "filled",
+            "phase": "post_event_decision",
+            "event_id": "evt_dc9047f71b",
+            "rationale": "규제 강도가 투자 전제를 훼손해 잔여 포지션 정리",
+            "confidence": 78,
+            "submitted_at": "2026-08-26T14:07:53.759887",
+            "price": 265500,
+            "gross_amount": 5310000,
+            "fee": 796,
+            "tax": 9558,
+            "realized_pnl": 99646
+          }
+        ],
+        "price_after_autonomous": 265500
+      }
+    ],
+    "data_source": "finverse_postgresql_history_only",
+    "history_quality": {
+      "trading_days": 159,
+      "warnings": [],
+      "duplicate_news_removed": 0,
+      "missing_flow_days": 8,
+      "market_flow_fallback_days": 151
+    },
+    "scenario_premise": "AI 반도체 공급계약 기대 이후 수출규제 위험이 발생하는 2이벤트 완주 시나리오",
+    "llm_report": {
+      "executive_summary": "사용자는 AI 반도체 공급계약 호재와 수출규제 불확실성이 공존하는 복잡한 환경에서, 이벤트 전후로 분할 매수 및 매도 전략을 통해 총 0.1311%의 수익을 달성했습니다. 특히 공급계약 체결 후 일부 차익실현을 통해 리스크를 축소하고, 규제 강화 시점에는 투자 전제 훼손을 이유로 잔여 포지션을 정리하는 등 disciplined한 실행력을 보였습니다. 전반적으로 시장 변동성에 민감하게 반응하면서도 명확한 exit 기준을 유지한 점이 긍정적입니다.",
+      "investor_profile": "이벤트 반응 관찰형 투자자로, 단기 변동성을 활용하되 불확실성이 고조될 때 신속하게 포지션을 정리하는 방어적 성향을 보입니다. 높은 신뢰도를 가진 신호보다는 시장 심리와 가격 반응을 중시하며, 손절매나 차익실현 시점에 대한 명확한 기준을 갖추고 있습니다.",
+      "event_reviews": [
+        {
+          "event": "대규모 AI 반도체 공급계약 체결",
+          "market_reaction": "시장 기대를 웃도는 장기 계약 체결로 인해 2.72% 상승하며 강세 모멘텀이 형성되었습니다.",
+          "user_decision": "이벤트 전 20주 매수 진입 후, 호재 확인 후 5주 매도(차익실현)로 포지션을 축소했습니다.",
+          "lesson": "호재 공개 후 가격 상승이 확정되면, 전체 포지션 유지보다 일부 실현을 통해 리스크를 관리하는 것이 효과적입니다."
+        },
+        {
+          "event": "첨단 반도체 수출규제 강화",
+          "market_reaction": "예상보다 강한 규제 발표로 인해 해외 매출 불확실성 확대 우려로 -0.75% 하락하며 매도 압력이 발생했습니다.",
+          "user_decision": "이벤트 전 제한적 매수(5주) 후, 규제 강도가 투자 전제를 훼손한다고 판단하여 잔여 20주를 전량 매도했습니다.",
+          "lesson": "사후 매도 점검 시 가격 반응 자체보다 '기존 투자 전제가 훼손되었는지'를 먼저 기록하고 판단해야 합니다."
+        }
+      ],
+      "strengths": [
+        "이벤트 전 불확실성을 고려해 자산의 일부만 진입하여 초기 리스크를 제한했습니다.",
+        "호재 발생 후 일부 차익실현을 통해 평균 단가를 낮추고 안전마진을 확보했습니다.",
+        "규제 강화라는 부정적 신호에 대해 투자 전제 훼손을 근거로 신속하게 전량 청산하여 추가 손실을 방지했습니다."
+      ],
+      "risk_patterns": [
+        "두 번째 이벤트(수출규제) 전, 이미 호재로 상승한 시점(267,500원)에 추가 매수를 진행하여 평균 매수가가 상승했습니다.",
+        "이벤트 간 자율거래 단계에서 시장 압력이 약화될 때 포지션 조정보다는 추가 진입을 선택하여 변동성 노출이 증가했습니다."
+      ],
+      "action_plan": [
+        "이벤트 전 매수 시, 이미 상승한 가격에서의 진입은 평균 매가 상승 리스크를 고려하여 비중을 더 축소하거나 진입을 연기합니다.",
+        "매도 결정 시, '투자 전제 훼손' 여부를 체크리스트로 관리하여 감정적 판단보다 논리적 근거에 기반한 exit를 수행합니다.",
+        "이벤트 간 자율거래 단계에서는 모멘텀 지속성보다 변동성 회피 성향을 가진 기관/외국인의 동향을 더 세밀하게 관찰합니다."
+      ],
+      "verified_metrics": {
+        "completed_events": 2,
+        "trade_count": 4,
+        "pre_event_trades": 2,
+        "post_event_trades": 2,
+        "autonomous_market_days": 2,
+        "turnover_ratio": 0.1312,
+        "total_return_pct": 0.1311,
+        "max_price_drawdown_pct": -0.7477,
+        "average_confidence": 60.5
+      },
+      "quantitative_summary": "검증된 총 수익률 0.1311%, 최대 가격 낙폭 -0.7477%, 사용자 거래 4회",
+      "raw_executive_summary": "사용자는 AI 반도체 공급계약 호재와 수출규제 불확실성이 공존하는 복잡한 환경에서, 이벤트 전후로 분할 매수 및 매도 전략을 통해 총 13.11%의 수익을 달성했습니다. 특히 공급계약 체결 후 일부 차익실현을 통해 리스크를 축소하고, 규제 강화 시점에는 투자 전제 훼손을 이유로 잔여 포지션을 정리하는 등 disciplined한 실행력을 보였습니다. 전반적으로 시장 변동성에 민감하게 반응하면서도 명확한 exit 기준을 유지한 점이 긍정적입니다.",
+      "metric_corrections": [
+        {
+          "field": "executive_summary",
+          "reason": "100x_percentage_scale_error",
+          "verified_value_pct": 0.1311
+        }
+      ]
+    }
+  },
+  "assessment": {
+    "style": "이벤트 반응 관찰형",
+    "metrics": {
+      "completed_events": 2,
+      "trade_count": 4,
+      "pre_event_trades": 2,
+      "post_event_trades": 2,
+      "autonomous_market_days": 2,
+      "turnover_ratio": 0.1312,
+      "total_return_pct": 0.1311,
+      "max_price_drawdown_pct": -0.7477,
+      "average_confidence": 60.5
+    },
+    "findings": [
+      "이벤트 공개 후 매도가 2회 있었습니다."
+    ],
+    "lessons": [
+      {
+        "topic": "사후 매도 점검",
+        "message": "가격 반응 자체보다 기존 투자 전제가 훼손됐는지 먼저 기록해 보세요."
+      }
+    ],
+    "event_decisions": [
+      {
+        "event_id": "evt_e8aa3557c0",
+        "phase": "pre_event_decision",
+        "user_fills": [
+          {
+            "order_id": "ord_d95cbdb834",
+            "side": "BUY",
+            "quantity": 20,
+            "status": "filled",
+            "phase": "pre_event_decision",
+            "event_id": "evt_e8aa3557c0",
+            "rationale": "공급계약 기대가 있지만 불확실성을 고려해 자산 일부만 진입",
+            "confidence": 58,
+            "submitted_at": "2026-08-26T14:06:39.339545",
+            "price": 257500,
+            "gross_amount": 5150000,
+            "fee": 772,
+            "tax": 0,
+            "realized_pnl": 0
+          }
+        ],
+        "price_before": 257500,
+        "price_after": 264500
+      },
+      {
+        "event_id": "evt_e8aa3557c0",
+        "phase": "post_event_decision",
+        "user_fills": [
+          {
+            "order_id": "ord_20a8c23ccd",
+            "side": "SELL",
+            "quantity": 5,
+            "status": "filled",
+            "phase": "post_event_decision",
+            "event_id": "evt_e8aa3557c0",
+            "rationale": "호재 공개 후 일부 차익실현으로 이벤트 위험을 축소",
+            "confidence": 64,
+            "submitted_at": "2026-08-26T14:07:01.488064",
+            "price": 264500,
+            "gross_amount": 1322500,
+            "fee": 198,
+            "tax": 2380,
+            "realized_pnl": 32422
+          }
+        ],
+        "price_after_autonomous": 264500
+      },
+      {
+        "event_id": "evt_dc9047f71b",
+        "phase": "pre_event_decision",
+        "user_fills": [
+          {
+            "order_id": "ord_20de1a98cd",
+            "side": "BUY",
+            "quantity": 5,
+            "status": "filled",
+            "phase": "pre_event_decision",
+            "event_id": "evt_dc9047f71b",
+            "rationale": "규제 발표 전 변동성을 감수하되 비중을 제한해 추가 진입",
+            "confidence": 42,
+            "submitted_at": "2026-08-26T14:07:25.919176",
+            "price": 267500,
+            "gross_amount": 1337500,
+            "fee": 201,
+            "tax": 0,
+            "realized_pnl": 0
+          }
+        ],
+        "price_before": 267500,
+        "price_after": 265500
+      },
+      {
+        "event_id": "evt_dc9047f71b",
+        "phase": "post_event_decision",
+        "user_fills": [
+          {
+            "order_id": "ord_5ce45b0206",
+            "side": "SELL",
+            "quantity": 20,
+            "status": "filled",
+            "phase": "post_event_decision",
+            "event_id": "evt_dc9047f71b",
+            "rationale": "규제 강도가 투자 전제를 훼손해 잔여 포지션 정리",
+            "confidence": 78,
+            "submitted_at": "2026-08-26T14:07:53.759887",
+            "price": 265500,
+            "gross_amount": 5310000,
+            "fee": 796,
+            "tax": 9558,
+            "realized_pnl": 99646
+          }
+        ],
+        "price_after_autonomous": 265500
+      }
+    ],
+    "disclaimer": "가상 시나리오에서의 행동을 바탕으로 한 교육용 분석이며 투자 권유가 아닙니다."
+  },
+  "llm_report": {
+    "executive_summary": "사용자는 AI 반도체 공급계약 호재와 수출규제 불확실성이 공존하는 복잡한 환경에서, 이벤트 전후로 분할 매수 및 매도 전략을 통해 총 0.1311%의 수익을 달성했습니다. 특히 공급계약 체결 후 일부 차익실현을 통해 리스크를 축소하고, 규제 강화 시점에는 투자 전제 훼손을 이유로 잔여 포지션을 정리하는 등 disciplined한 실행력을 보였습니다. 전반적으로 시장 변동성에 민감하게 반응하면서도 명확한 exit 기준을 유지한 점이 긍정적입니다.",
+    "investor_profile": "이벤트 반응 관찰형 투자자로, 단기 변동성을 활용하되 불확실성이 고조될 때 신속하게 포지션을 정리하는 방어적 성향을 보입니다. 높은 신뢰도를 가진 신호보다는 시장 심리와 가격 반응을 중시하며, 손절매나 차익실현 시점에 대한 명확한 기준을 갖추고 있습니다.",
+    "event_reviews": [
+      {
+        "event": "대규모 AI 반도체 공급계약 체결",
+        "market_reaction": "시장 기대를 웃도는 장기 계약 체결로 인해 2.72% 상승하며 강세 모멘텀이 형성되었습니다.",
+        "user_decision": "이벤트 전 20주 매수 진입 후, 호재 확인 후 5주 매도(차익실현)로 포지션을 축소했습니다.",
+        "lesson": "호재 공개 후 가격 상승이 확정되면, 전체 포지션 유지보다 일부 실현을 통해 리스크를 관리하는 것이 효과적입니다."
+      },
+      {
+        "event": "첨단 반도체 수출규제 강화",
+        "market_reaction": "예상보다 강한 규제 발표로 인해 해외 매출 불확실성 확대 우려로 -0.75% 하락하며 매도 압력이 발생했습니다.",
+        "user_decision": "이벤트 전 제한적 매수(5주) 후, 규제 강도가 투자 전제를 훼손한다고 판단하여 잔여 20주를 전량 매도했습니다.",
+        "lesson": "사후 매도 점검 시 가격 반응 자체보다 '기존 투자 전제가 훼손되었는지'를 먼저 기록하고 판단해야 합니다."
+      }
+    ],
+    "strengths": [
+      "이벤트 전 불확실성을 고려해 자산의 일부만 진입하여 초기 리스크를 제한했습니다.",
+      "호재 발생 후 일부 차익실현을 통해 평균 단가를 낮추고 안전마진을 확보했습니다.",
+      "규제 강화라는 부정적 신호에 대해 투자 전제 훼손을 근거로 신속하게 전량 청산하여 추가 손실을 방지했습니다."
+    ],
+    "risk_patterns": [
+      "두 번째 이벤트(수출규제) 전, 이미 호재로 상승한 시점(267,500원)에 추가 매수를 진행하여 평균 매수가가 상승했습니다.",
+      "이벤트 간 자율거래 단계에서 시장 압력이 약화될 때 포지션 조정보다는 추가 진입을 선택하여 변동성 노출이 증가했습니다."
+    ],
+    "action_plan": [
+      "이벤트 전 매수 시, 이미 상승한 가격에서의 진입은 평균 매가 상승 리스크를 고려하여 비중을 더 축소하거나 진입을 연기합니다.",
+      "매도 결정 시, '투자 전제 훼손' 여부를 체크리스트로 관리하여 감정적 판단보다 논리적 근거에 기반한 exit를 수행합니다.",
+      "이벤트 간 자율거래 단계에서는 모멘텀 지속성보다 변동성 회피 성향을 가진 기관/외국인의 동향을 더 세밀하게 관찰합니다."
+    ],
+    "verified_metrics": {
+      "completed_events": 2,
+      "trade_count": 4,
+      "pre_event_trades": 2,
+      "post_event_trades": 2,
+      "autonomous_market_days": 2,
+      "turnover_ratio": 0.1312,
+      "total_return_pct": 0.1311,
+      "max_price_drawdown_pct": -0.7477,
+      "average_confidence": 60.5
+    },
+    "quantitative_summary": "검증된 총 수익률 0.1311%, 최대 가격 낙폭 -0.7477%, 사용자 거래 4회",
+    "raw_executive_summary": "사용자는 AI 반도체 공급계약 호재와 수출규제 불확실성이 공존하는 복잡한 환경에서, 이벤트 전후로 분할 매수 및 매도 전략을 통해 총 13.11%의 수익을 달성했습니다. 특히 공급계약 체결 후 일부 차익실현을 통해 리스크를 축소하고, 규제 강화 시점에는 투자 전제 훼손을 이유로 잔여 포지션을 정리하는 등 disciplined한 실행력을 보였습니다. 전반적으로 시장 변동성에 민감하게 반응하면서도 명확한 exit 기준을 유지한 점이 긍정적입니다.",
+    "metric_corrections": [
+      {
+        "field": "executive_summary",
+        "reason": "100x_percentage_scale_error",
+        "verified_value_pct": 0.1311
+      }
+    ]
+  }
+}

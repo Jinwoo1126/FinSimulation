@@ -4,6 +4,7 @@
     <nav class="navbar">
       <div class="nav-brand">MIROFISH</div>
       <div class="nav-links">
+        <router-link to="/scenario-trading" class="github-link">이벤트 시나리오 투자 <span class="arrow">→</span></router-link>
         <a href="https://github.com/666ghj/MiroFish" target="_blank" class="github-link">
           GitHub 페이지 방문 <span class="arrow">↗</span>
         </a>

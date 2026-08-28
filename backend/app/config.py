@@ -23,6 +23,7 @@ class Config:
     # Flask 설정
     SECRET_KEY = os.environ.get('SECRET_KEY', 'mirofish-secret-key')
     DEBUG = os.environ.get('FLASK_DEBUG', 'True').lower() == 'true'
+    REGISTER_LEGACY_BLUEPRINTS = True
     
     # JSON 설정 - ASCII 이스케이프 비활성화(문자가 `\\uXXXX` 대신 그대로 표시)
     JSON_AS_ASCII = False
@@ -50,7 +51,7 @@ class Config:
     # 단건 생성이 200초를 넘긴 사례가 있어 넉넉히 잡되 무한 대기는 막는다.
     LLM_READ_TIMEOUT = float(os.environ.get('LLM_READ_TIMEOUT', 1800.0))
     LLM_MAX_RETRIES = int(os.environ.get('LLM_MAX_RETRIES', 2))
-    
+
     # Zep 설정
     ZEP_API_KEY = os.environ.get('ZEP_API_KEY')
     
@@ -66,6 +67,8 @@ class Config:
     # OASIS 시뮬레이션 설정
     OASIS_DEFAULT_MAX_ROUNDS = int(os.environ.get('OASIS_DEFAULT_MAX_ROUNDS', '10'))
     OASIS_SIMULATION_DATA_DIR = os.path.join(os.path.dirname(__file__), '../uploads/simulations')
+    PAPER_TRADING_DATA_DIR = os.path.join(os.path.dirname(__file__), '../uploads/paper_games')
+    FINVERSE_DATABASE_URL = os.environ.get('FINVERSE_DATABASE_URL', '')
     
     # OASIS 플랫폼별 사용 가능 액션
     OASIS_TWITTER_ACTIONS = [

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FinSimulation 시장 모사 검증 설계서</title>
+  <style>
+    :root{--bg:#07111f;--card:#101d30;--line:#263a53;--text:#e8f0fa;--muted:#9eb0c5;--good:#4ade80;--warn:#fbbf24;--bad:#fb7185;--blue:#60a5fa}
+    *{box-sizing:border-box} body{margin:0;background:linear-gradient(145deg,#07111f,#0c1728);color:var(--text);font:15px/1.65 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    main{max-width:1180px;margin:auto;padding:38px 22px 70px} h1{font-size:34px;line-height:1.2;margin:0 0 10px} h2{margin:38px 0 14px;font-size:24px} h3{margin:24px 0 8px} p{margin:8px 0}.muted{color:var(--muted)}
+    .hero,.card{background:rgba(16,29,48,.92);border:1px solid var(--line);border-radius:18px;padding:22px}.hero{padding:28px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:16px 0}.tag{display:inline-block;padding:3px 9px;border-radius:999px;font-weight:700;font-size:12px}.good{color:var(--good)}.warn{color:var(--warn)}.bad{color:var(--bad)}.tag.good{background:#123522}.tag.warn{background:#3b2d10}.tag.bad{background:#3d1723}
+    table{width:100%;border-collapse:collapse;background:rgba(16,29,48,.72);font-size:14px}th,td{border:1px solid var(--line);padding:11px;vertical-align:top;text-align:left}th{background:#17283e;color:#cfe3fa}code{color:#bfdbfe;background:#0a1525;padding:2px 5px;border-radius:5px}ul,ol{padding-left:22px}.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0}.flow span{padding:10px 13px;border:1px solid var(--line);border-radius:10px;background:#102039}.flow b{color:var(--blue)}a{color:#93c5fd}.callout{border-left:4px solid var(--warn);padding:12px 16px;background:#211d16;border-radius:8px;margin:16px 0}.small{font-size:13px}.nowrap{white-space:nowrap}
+  </style>
+</head>
+<body><main>
+  <section class="hero">
+    <div class="muted">FINVERSE × FinSimulation · 2026-08-26 점검 기준</div>
+    <h1>실제 주식시장을 얼마나 잘 모사하고 있는가?</h1>
+    <p><strong>현재 판정:</strong> 일봉 기반의 이벤트 조건부 교육용 모의시장은 만들 수 있다. 그러나 아직 실제 시장을 잘 재현한다고 입증된 상태는 아니다. 다음 목표는 기능 추가보다 <strong>과거 사건을 숨긴 상태에서 반응 분포를 재현하는 검증 체계</strong>를 만드는 것이다.</p>
+    <div class="grid">
+      <div class="card"><span class="tag good">가능</span><h3>현재 가능한 범위</h3><p>단일 코스피 종목, 일봉, 이벤트 전후·사이 기간, 투자자 그룹별 주문 및 심리 지속성.</p></div>
+      <div class="card"><span class="tag warn">검증 필요</span><h3>아직 모르는 것</h3><p>이벤트별 수익률·거래량·수급·변동성의 실제 분포를 재현하는지 여부.</p></div>
+      <div class="card"><span class="tag bad">현재 불가</span><h3>과대해석 금지</h3><p>호가창·체결 단위의 시장 재현, 미래 가격 예측, 실제 투자 의사결정 도구.</p></div>
+    </div>
+  </section>
+
+  <h2>1. ‘잘 모사한다’의 정의</h2>
+  <table><thead><tr><th>검증 축</th><th>재현해야 하는 현상</th><th>판정 방법</th></tr></thead><tbody>
+    <tr><td>이벤트 반응</td><td>방향, 크기, 급등락 꼬리, 반응 지연, 회복·지속·반전</td><td>실제 사건의 비정상수익률(CAR) 분포와 시뮬레이션 분포 비교</td></tr>
+    <tr><td>평시 시장</td><td>두꺼운 꼬리, 수익률 자기상관은 낮고 변동성 자기상관은 높음, 거래량-변동성 관계</td><td>왜도·첨도, ACF, 변동성/거래량 군집 비교</td></tr>
+    <tr><td>수급</td><td>외국 기관·국내 기관·연기금·개인의 매매 지속성과 상호작용</td><td>그룹별 순매수 분포·지속기간·가격 선후행 관계 비교</td></tr>
+    <tr><td>시장 충격</td><td>같은 주문도 유동성이 낮을수록 더 큰 충격, 충격 후 일부 회복</td><td>거래대금·시가총액 대비 주문과 가격 충격의 관계 비교</td></tr>
+    <tr><td>교육 효과</td><td>유저 판단과 리스크 성향을 일관되게 설명</td><td>동일 행동 반복 시 진단 안정성, 사후정보 누출 여부 점검</td></tr>
+  </tbody></table>
+  <div class="callout"><strong>핵심:</strong> 특정 미래 가격 하나를 맞히는 것이 목표가 아니다. 같은 조건에서 가능한 가격·수급 경로의 <strong>분포와 극단 상황 빈도</strong>가 실제와 비슷해야 한다.</div>
+
+  <h2>2. FINVERSE에 실제로 있는 정보</h2>
+  <p class="muted">DB를 읽기 전용으로 직접 점검한 결과다. 레코드 수는 2026-08-26 현재 적재 상태이며 중복·정합성 검증 전 원시 수치다.</p>
+  <table><thead><tr><th>데이터</th><th>보유 상태</th><th>현재 엔진 활용</th><th>판정</th></tr></thead><tbody>
+    <tr><td>종목 일봉 OHLCV·거래대금</td><td>22,923,649건. 삼성전자 1990-01-03~2026-08-24</td><td>OHLCV와 거래대금 사용</td><td><span class="tag good">강함</span></td></tr>
+    <tr><td>시가총액·상장주식수</td><td><code>market.price_daily</code>에 존재</td><td>가격충격 산정에 미연결</td><td><span class="tag warn">연결 필요</span></td></tr>
+    <tr><td>시장·업종 지수</td><td>517,896건, 업종 구성 4,035건</td><td>기준수익률/베타에 미연결</td><td><span class="tag warn">연결 필요</span></td></tr>
+    <tr><td>투자자별 수급</td><td>1,729,071건</td><td>삼성전자 종목 수급이 없거나 식별이 불명확해 KOSPI 시장 수급으로 대체될 수 있음</td><td><span class="tag bad">우선 조사</span></td></tr>
+    <tr><td>외국인 보유</td><td>811,225건</td><td>현재 시나리오 엔진에 미연결</td><td><span class="tag warn">연결 필요</span></td></tr>
+    <tr><td>뉴스</td><td>1,000건, 2025-08-12~2026-08-26</td><td>이벤트 입력에 사용 가능하나 삼성전자 티커 연결 0건</td><td><span class="tag bad">커버리지 부족</span></td></tr>
+    <tr><td>거시지표</td><td>24,196건</td><td>시장 국면에 미연결</td><td><span class="tag warn">선별 연결</span></td></tr>
+    <tr><td>YouTube 영상·댓글</td><td>영상 4,087건, 댓글 37,429건</td><td>Reddit/X형 심리 입력으로 검증되지 않음</td><td><span class="tag warn">보조 신호</span></td></tr>
+    <tr><td>공시·실적 컨센서스·서프라이즈</td><td>현재 확인된 구조에 없음</td><td>미사용</td><td><span class="tag bad">필수 보강</span></td></tr>
+    <tr><td>호가·스프레드·체결·공매도</td><td>현재 확인된 구조에 없음</td><td>미사용</td><td><span class="tag warn">고도화 단계</span></td></tr>
+  </tbody></table>
+
+  <h2>3. 모사에 필요한 정보 지도</h2>
+  <table><thead><tr><th>계층</th><th>최소 필수 정보</th><th>이 정보가 결정하는 것</th><th>우선순위</th></tr></thead><tbody>
+    <tr><td>시장 기준선</td><td>종목·KOSPI·업종·동종기업 수익률, 베타, 원/달러, 금리</td><td>이벤트가 없어도 움직였을 정상수익률</td><td class="nowrap">P0</td></tr>
+    <tr><td>유동성</td><td>거래량·거래대금·시가총액, 가능하면 스프레드·시장 깊이</td><td>주문 금액이 가격에 미치는 크기와 회복 속도</td><td>P0/P2</td></tr>
+    <tr><td>이벤트</td><td>정확한 공개 시각, 분류, 대상 종목, 신뢰도, 예상치와 실제치 차이</td><td>놀라움의 방향·강도·반감기</td><td>P0</td></tr>
+    <tr><td>공식 정보</td><td>DART 공시, 실적·가이던스, 자사주·증자·배당·지분 변동</td><td>뉴스 요약보다 신뢰도 높은 사건 원문</td><td>P0</td></tr>
+    <tr><td>투자자 행동</td><td>종목별 그룹 순매수 금액·수량, 외국인 보유, 공매도</td><td>페르소나의 주문 규모·지속성·상관관계</td><td>P0</td></tr>
+    <tr><td>사회 심리</td><td>게시량, 감성, 참여도, 작성자 유형, 중복·봇 제거</td><td>개인 투자자 관심과 군집 행동의 보조 신호</td><td>P1</td></tr>
+    <tr><td>시장 제도</td><td>호가 단위, 가격제한폭, VI, 거래정지, 정확한 거래일</td><td>불가능한 체결·가격을 방지</td><td>P0</td></tr>
+  </tbody></table>
+
+  <h2>4. 권장 검증 절차</h2>
+  <div class="flow"><span><b>①</b> 과거 사건 50~200개 구축</span>→<span><b>②</b> 시점 기준 데이터 동결</span>→<span><b>③</b> 사건당 100회 이상 실행</span>→<span><b>④</b> 실제 반응 분포와 비교</span>→<span><b>⑤</b> 미래 기간 홀드아웃</span></div>
+  <ol>
+    <li><strong>사건 마스터:</strong> 실적 발표, 반도체 가격, 수출 규제, 환율, 금리, 공급망, 자사주·배당 등으로 분류하고 공개 시각까지 기록한다.</li>
+    <li><strong>누출 차단:</strong> 각 시뮬레이션 시점에 실제로 공개된 뉴스·공시·가격만 사용한다. 이후 수정된 기사와 미래 수익률은 입력에서 제거한다.</li>
+    <li><strong>정상수익률:</strong> 사건 전 추정구간(예: -120~-20 거래일)에서 KOSPI·업종 요인을 학습한다. 실제수익률에서 정상수익률을 뺀 비정상수익률을 계산한다.</li>
+    <li><strong>복수 창:</strong> [-1,+1], [0,+1], [0,+5], [0,+20]일을 함께 평가해 즉시 충격과 장기 심리 지속을 구분한다.</li>
+    <li><strong>분포 평가:</strong> 방향 적중률만 보지 않고 중앙값, 꼬리 확률, 최대낙폭, 회복시간, 거래량, 투자자 수급을 비교한다.</li>
+    <li><strong>기준 모델:</strong> 역사적 부트스트랩, 시장모형, GARCH/점프 모형과 비교한다. 에이전트 모델이 더 복잡한 만큼 실제 개선을 보여야 한다.</li>
+    <li><strong>절제 실험:</strong> LLM, 심리 기억, 이벤트 직접충격, 수급충격을 하나씩 제거한다. 이벤트가 LLM 주문과 직접충격에 중복 반영되는지 확인한다.</li>
+  </ol>
+
+  <h2>5. 통과 기준 제안</h2>
+  <table><thead><tr><th>항목</th><th>초기 통과 기준</th><th>이유</th></tr></thead><tbody>
+    <tr><td>50/80/95% 예측구간 보정</td><td>실제 관측값 포함률이 목표 대비 ±10%p 이내</td><td>과도하게 자신 있는 시뮬레이션 방지</td></tr>
+    <tr><td>사건 CAR 분포</td><td>기준 부트스트랩보다 Wasserstein 거리 개선</td><td>평균뿐 아니라 분포 전체 비교</td></tr>
+    <tr><td>극단 일수익률</td><td>|수익률| 3%, 5% 초과 빈도를 실제와 유사하게 재현</td><td>현재 문제였던 변동성 과소 추정 점검</td></tr>
+    <tr><td>심리 지속성</td><td>사건 유형별 CAR·수급 반감기 오차를 보고</td><td>임의의 고정 반감기 방지</td></tr>
+    <tr><td>평시 특성</td><td>수익률 ACF, 절대수익률 ACF, 첨도, 거래량-변동성 상관을 허용범위 내 재현</td><td>이벤트 사이 기간의 현실성 점검</td></tr>
+    <tr><td>홀드아웃</td><td>최근 기간을 학습에 쓰지 않고 동일 기준 통과</td><td>과거 사건 암기 방지</td></tr>
+  </tbody></table>
+
+  <h2>6. 개발 우선순위</h2>
+  <div class="grid">
+    <div class="card"><span class="tag bad">P0 · 먼저</span><h3>데이터 기반 복구</h3><ul><li>삼성전자 종목별 수급·외국인 보유 정합성 확인</li><li>DART 공시와 실적 예상/실제 연결</li><li>시총·KOSPI·업종·환율·금리 연결</li><li>뉴스 티커 매핑과 과거 커버리지 확장</li></ul></div>
+    <div class="card"><span class="tag warn">P1 · 검증</span><h3>이벤트 벤치마크</h3><ul><li>과거 사건 데이터셋 구축</li><li>반복 실행·분포 지표 자동 산출</li><li>시간 홀드아웃·누출 검사</li><li>기준 모델과 절제 실험</li></ul></div>
+    <div class="card"><span class="tag good">P2 · 보정</span><h3>행동 모델 학습</h3><ul><li>그룹별 주문 분포와 지속성</li><li>사건별 심리 반감기</li><li>거래대금/시총 기반 가격충격</li><li>상충 이벤트의 상태 전환</li></ul></div>
+    <div class="card"><span class="tag good">P3 · 선택</span><h3>미시구조 고도화</h3><ul><li>스프레드·호가 잔량·체결</li><li>공매도·대차·VI·거래정지</li><li>분 단위/틱 단위 모사</li><li>여러 종목 간 전염 효과</li></ul></div>
+  </div>
+
+  <h2>7. 최종 판단</h2>
+  <p>현재 엔진은 <strong>시나리오를 체험하고 투자 판단을 교육하는 PoC</strong>로는 방향이 맞다. 다만 “실제 시장을 잘 모사한다”는 주장을 하려면 먼저 삼성전자 과거 사건 벤치마크와 분포 검증을 통과해야 한다. 가장 큰 병목은 LLM 성능이 아니라 <strong>종목 단위 수급, 공식 공시, 예상 대비 서프라이즈, 시장 기준선의 연결</strong>이다.</p>
+  <p class="small muted">참고 근거: KRX 정보데이터시스템 및 한국 주식시장 거래제도, 금융감독원 OpenDART API, 사건연구 방법론, 주문불균형·시장깊이와 가격충격 연구, 에이전트 기반 시장의 정형화 사실 재현 연구. 본 문서는 교육용 모의투자 설계서이며 실제 투자 조언이 아니다.</p>
+</main></body></html>

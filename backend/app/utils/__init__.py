@@ -1,8 +1,6 @@
-"""
-유틸리티 모듈
-"""
+"""Utility package.
 
-from .file_parser import FileParser
-from .llm_client import LLMClient
-
-__all__ = ['FileParser', 'LLMClient']
+Concrete utilities are imported from their modules. Keeping this package
+initializer side-effect free lets lightweight services (such as paper trading)
+start without loading the LLM stack.
+"""
