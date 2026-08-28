@@ -11,6 +11,10 @@ import httpx
 from openai import OpenAI
 
 from ..config import Config
+from .logger import get_logger
+
+
+logger = get_logger('mirofish.llm')
 
 
 class LLMClient:
@@ -22,13 +26,43 @@ class LLMClient:
         base_url: Optional[str] = None,
         model: Optional[str] = None
     ):
-        self.api_key = api_key or Config.LLM_API_KEY
-        self.base_url = base_url or Config.LLM_BASE_URL
-        self.model = model or Config.LLM_MODEL_NAME
-        
+        # 호출자가 접속 정보를 직접 넘기지 않았고 OPENROUTER_API_KEY가 있으면
+        # 로컬 추론 서버 대신 OpenRouter를 사용한다.
+        self.use_openrouter = (
+            api_key is None and base_url is None and Config.use_openrouter()
+        )
+
+        if self.use_openrouter:
+            self.api_key = Config.OPENROUTER_API_KEY
+            self.base_url = Config.OPENROUTER_BASE_URL
+            self.model = model or Config.OPENROUTER_MODEL or Config.LLM_MODEL_NAME
+            # 앞 모델이 실패하면 순서대로 넘어간다. 자기 자신은 제외한다.
+            self.fallback_models = [
+                name for name in Config.OPENROUTER_FALLBACK_MODELS if name != self.model
+            ]
+            self.max_tokens = Config.OPENROUTER_MAX_TOKENS
+            read_timeout = Config.OPENROUTER_READ_TIMEOUT
+            max_retries = Config.OPENROUTER_MAX_RETRIES
+            default_headers = {
+                "HTTP-Referer": Config.OPENROUTER_APP_URL,
+                "X-Title": Config.OPENROUTER_APP_TITLE,
+            }
+        else:
+            self.api_key = api_key or Config.LLM_API_KEY
+            self.base_url = base_url or Config.LLM_BASE_URL
+            self.model = model or Config.LLM_MODEL_NAME
+            self.fallback_models = []
+            self.max_tokens = Config.LLM_MAX_TOKENS
+            # 로컬 추론은 단건 생성이 수백 초까지 걸리므로 read는 넉넉히 둔다.
+            read_timeout = Config.LLM_READ_TIMEOUT
+            max_retries = Config.LLM_MAX_RETRIES
+            default_headers = None
+
         if not self.api_key:
-            raise ValueError("LLM_API_KEY가 설정되지 않았습니다.")
-        
+            raise ValueError(
+                "OPENROUTER_API_KEY 또는 LLM_API_KEY가 설정되지 않았습니다."
+            )
+
         # 로컬 추론 서버(oMLX 등)는 유휴 커넥션을 서버 쪽에서 닫는다. 클라이언트가
         # 그 사실을 모른 채 keep-alive 커넥션을 재사용하면 요청이 그대로 유실되고,
         # 응답이 오지 않아 read 타임아웃까지 매달린 뒤 재시도를 반복한다.
@@ -45,17 +79,17 @@ class LLMClient:
         self.client = OpenAI(
             api_key=self.api_key,
             base_url=self.base_url,
-            # 로컬 추론은 단건 생성이 수백 초까지 걸리므로 read는 넉넉히 둔다.
             timeout=httpx.Timeout(
                 connect=10.0,
-                read=Config.LLM_READ_TIMEOUT,
+                read=read_timeout,
                 write=60.0,
                 pool=60.0,
             ),
-            max_retries=Config.LLM_MAX_RETRIES,
+            max_retries=max_retries,
             http_client=http_client,
+            default_headers=default_headers,
         )
-    
+
     def chat(
         self,
         messages: List[Dict[str, str]],
@@ -82,7 +116,7 @@ class LLMClient:
             "model": self.model,
             "messages": messages,
             "temperature": temperature,
-            "max_tokens": max_tokens if max_tokens is not None else Config.LLM_MAX_TOKENS,
+            "max_tokens": max_tokens if max_tokens is not None else self.max_tokens,
         }
 
         if response_format:
@@ -93,18 +127,52 @@ class LLMClient:
         if tools:
             kwargs["tools"] = tools
 
-        # thinking을 끄는 방식은 백엔드마다 다르다. 둘 다 요청 파라미터라
-        # 서버 설정을 건드리지 않고 호출하는 쪽에서 제어할 수 있다.
+        # thinking 제어 파라미터는 로컬 추론 서버 전용이다.
         #  - reasoning_effort : Ollama가 인식한다. oMLX는 무시한다.
         #  - chat_template_kwargs.enable_thinking : oMLX가 인식한다.
-        # 인식하지 못하는 쪽은 조용히 무시하므로 함께 보내도 무방하다.
-        if Config.LLM_REASONING_EFFORT:
-            kwargs["reasoning_effort"] = Config.LLM_REASONING_EFFORT
-        if Config.LLM_DISABLE_THINKING:
-            kwargs["extra_body"] = {
-                "chat_template_kwargs": {"enable_thinking": False}
-            }
+        # OpenRouter는 이 둘을 조용히 무시하지 않고 400으로 거절하는 프로바이더가
+        # 있어(특히 reasoning_effort='none'은 OpenAI 스펙상 허용값이 아니다)
+        # 원격 경로에서는 아예 싣지 않는다.
+        if self.use_openrouter:
+            extra_body: Dict[str, Any] = {}
+            # OpenRouter는 자체 `reasoning` 파라미터로 사고 과정을 끈다.
+            # 추론 모델(deepseek 등)이 max_tokens를 사고에 소진하고 본문을 비워
+            # 보내는 것을 막고, 시뮬레이션의 호출 비용과 지연도 함께 줄인다.
+            if Config.LLM_DISABLE_THINKING:
+                extra_body["reasoning"] = {"enabled": False}
+            # 느린 프로바이더로 라우팅되는 것을 막는다. 이게 체감 속도에 가장 크다.
+            if Config.OPENROUTER_PROVIDER_SORT:
+                extra_body["provider"] = {"sort": Config.OPENROUTER_PROVIDER_SORT}
+            if extra_body:
+                kwargs["extra_body"] = extra_body
+        else:
+            if Config.LLM_REASONING_EFFORT:
+                kwargs["reasoning_effort"] = Config.LLM_REASONING_EFFORT
+            if Config.LLM_DISABLE_THINKING:
+                kwargs["extra_body"] = {
+                    "chat_template_kwargs": {"enable_thinking": False}
+                }
 
+        # 앞 모델이 실패하면(레이트리밋, 모델 미제공, 빈 응답 등) 폴백 모델로
+        # 순서대로 넘어간다. 로컬 경로에서는 폴백 목록이 비어 있어 1회만 시도한다.
+        candidates = [self.model, *self.fallback_models]
+        last_error: Optional[Exception] = None
+        for index, candidate in enumerate(candidates):
+            attempt = dict(kwargs, model=candidate)
+            try:
+                return self._complete(attempt)
+            except Exception as error:  # noqa: BLE001 - 다음 모델로 넘어가기 위함
+                last_error = error
+                if index < len(candidates) - 1:
+                    logger.warning(
+                        "LLM 모델 %s 호출 실패, 폴백 %s로 재시도합니다: %s",
+                        candidate, candidates[index + 1], error,
+                    )
+        assert last_error is not None
+        raise last_error
+
+    def _complete(self, kwargs: Dict[str, Any]) -> str:
+        """단일 모델로 1회 호출하고 응답 텍스트를 정리해 반환한다."""
         response = self.client.chat.completions.create(**kwargs)
         choice = response.choices[0]
         content = choice.message.content
@@ -127,16 +195,20 @@ class LLMClient:
                 or ''
             )
             spent = f" (사고 과정에 {len(reasoning)}자 소비)" if reasoning else ""
+            model_hint = f"[{kwargs['model']}] "
+            if self.use_openrouter:
+                remedy = "OPENROUTER_MAX_TOKENS를 늘리거나 다른 OPENROUTER_MODEL을 쓰세요."
+            else:
+                remedy = ("LLM_DISABLE_THINKING=true로 thinking을 끄거나 "
+                          "LLM_MAX_TOKENS를 늘리세요.")
             if choice.finish_reason == 'length':
                 raise ValueError(
-                    f"LLM 응답이 max_tokens({kwargs['max_tokens']})에 걸려 잘렸습니다. "
-                    f"LLM_DISABLE_THINKING=true로 thinking을 끄거나 "
-                    f"LLM_MAX_TOKENS를 늘리세요.{spent}"
+                    f"{model_hint}LLM 응답이 max_tokens({kwargs['max_tokens']})에 "
+                    f"걸려 잘렸습니다. {remedy}{spent}"
                 )
             raise ValueError(
-                f"LLM이 빈 응답을 반환했습니다(finish_reason={choice.finish_reason}). "
-                f"사고 과정에만 토큰을 쓴 경우라면 LLM_DISABLE_THINKING=true로 "
-                f"thinking을 끄세요.{spent}"
+                f"{model_hint}LLM이 빈 응답을 반환했습니다"
+                f"(finish_reason={choice.finish_reason}). {remedy}{spent}"
             )
 
         # 일부 모델(예: MiniMax M2.5)은 content에 <think>를 포함하므로 제거

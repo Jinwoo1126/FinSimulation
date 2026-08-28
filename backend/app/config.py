@@ -52,6 +52,43 @@ class Config:
     LLM_READ_TIMEOUT = float(os.environ.get('LLM_READ_TIMEOUT', 1800.0))
     LLM_MAX_RETRIES = int(os.environ.get('LLM_MAX_RETRIES', 2))
 
+    # OpenRouter 설정
+    # OPENROUTER_API_KEY가 있으면 로컬 추론 서버(oMLX/Ollama) 대신 OpenRouter를
+    # 사용한다. finverse와 같은 키·모델을 공유하기 위한 경로다.
+    OPENROUTER_API_KEY = os.environ.get('OPENROUTER_API_KEY', '').strip()
+    OPENROUTER_BASE_URL = os.environ.get(
+        'OPENROUTER_BASE_URL', 'https://openrouter.ai/api/v1'
+    ).strip()
+    # finverse는 MiroFish용 모델을 MIROFISH_LLM_MODEL로도 지정한다.
+    OPENROUTER_MODEL = (
+        os.environ.get('OPENROUTER_MODEL', '').strip()
+        or os.environ.get('MIROFISH_LLM_MODEL', '').strip()
+    )
+    # 앞 모델이 실패하면(레이트리밋, 빈 응답 등) 순서대로 재시도한다.
+    OPENROUTER_FALLBACK_MODELS = [
+        name.strip()
+        for name in os.environ.get('OPENROUTER_FALLBACK_MODELS', '').split(',')
+        if name.strip()
+    ]
+    # 원격 모델은 컨텍스트 한도가 로컬보다 훨씬 작다. LLM_MAX_TOKENS(131072)를
+    # 그대로 보내면 대부분의 모델이 400으로 거절한다.
+    # OpenRouter는 같은 모델도 여러 프로바이더에 분산 라우팅한다. 기본 라우팅은
+    # 처리량 편차가 극심해서(측정: OpenInference 11.7 tok/s ↔ Baidu 204.7 tok/s)
+    # 같은 요청이 6초에 끝나기도, 340초가 걸리기도 한다. 처리량 기준으로 고정한다.
+    # 빈 문자열을 넣으면 OpenRouter 기본 라우팅을 사용한다.
+    OPENROUTER_PROVIDER_SORT = os.environ.get('OPENROUTER_PROVIDER_SORT', 'throughput').strip()
+    OPENROUTER_MAX_TOKENS = int(os.environ.get('OPENROUTER_MAX_TOKENS', 8192))
+    OPENROUTER_READ_TIMEOUT = float(os.environ.get('OPENROUTER_READ_TIMEOUT', 180.0))
+    OPENROUTER_MAX_RETRIES = int(os.environ.get('OPENROUTER_MAX_RETRIES', 2))
+    # OpenRouter 대시보드 노출용 식별 헤더(선택).
+    OPENROUTER_APP_URL = os.environ.get('OPENROUTER_APP_URL', 'https://finverse.local').strip()
+    OPENROUTER_APP_TITLE = os.environ.get('OPENROUTER_APP_TITLE', 'FINVERSE Simulation').strip()
+
+    @classmethod
+    def use_openrouter(cls) -> bool:
+        """OpenRouter 경로를 사용할지 여부."""
+        return bool(cls.OPENROUTER_API_KEY)
+
     # Zep 설정
     ZEP_API_KEY = os.environ.get('ZEP_API_KEY')
     
@@ -89,8 +126,11 @@ class Config:
     def validate(cls):
         """필수 설정 검증"""
         errors = []
-        if not cls.LLM_API_KEY:
-            errors.append("LLM_API_KEY가 설정되지 않았습니다.")
+        # OpenRouter를 쓰는 경우 로컬 추론용 LLM_API_KEY는 필요 없다.
+        if not cls.OPENROUTER_API_KEY and not cls.LLM_API_KEY:
+            errors.append("OPENROUTER_API_KEY 또는 LLM_API_KEY가 설정되지 않았습니다.")
+        if cls.OPENROUTER_API_KEY and not cls.OPENROUTER_MODEL:
+            errors.append("OPENROUTER_MODEL(또는 MIROFISH_LLM_MODEL)이 설정되지 않았습니다.")
         if not cls.ZEP_API_KEY:
             errors.append("ZEP_API_KEY가 설정되지 않았습니다.")
         return errors
