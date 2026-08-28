@@ -455,6 +455,10 @@ def start_event_scenario_action(game_id: str):
     if existing.get("phase") != expected:
         raise TradingError("현재 시나리오 단계와 요청 작업이 일치하지 않습니다.")
 
+    # 하루씩 볼 수 있게 한다. 없으면 이벤트 직전까지 한 번에 진행한다.
+    raw_days = data.get("days")
+    max_days = max(1, int(raw_days)) if raw_days is not None else None
+
     def operation(report):
         store = PaperGameStore(root)
         if action == "advance_days":
@@ -462,6 +466,8 @@ def start_event_scenario_action(game_id: str):
                 event = game["events"][game["current_event_index"]]
                 from ..services.scenario_trading import pending_inter_event_dates
                 dates = pending_inter_event_dates(game)
+                if max_days is not None:
+                    dates = dates[:max_days]
                 total = max(1, len(dates))
                 def provider(current_game, current_event, market_date, index, visible_signals):
                     report(10 + round(75 * (index - 1) / total),
@@ -469,7 +475,7 @@ def start_event_scenario_action(game_id: str):
                     return run_scenario_agent_round(
                         current_game, current_event, "inter_event", index,
                         market_date=market_date, visible_signals=visible_signals)
-                result = advance_inter_event_market(game, provider)
+                result = advance_inter_event_market(game, provider, max_days=max_days)
                 report(90, f"{event['event_date']} 이벤트 전 판단 단계 준비 중")
                 return result
             store.update(game_id, advance_days)

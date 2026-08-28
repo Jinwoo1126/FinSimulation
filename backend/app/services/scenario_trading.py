@@ -603,8 +603,14 @@ def _release_signals(game: dict[str, Any], event: dict[str, Any], market_date: s
     return released
 
 
-def advance_inter_event_market(game: dict[str, Any], round_provider: Any) -> dict[str, Any]:
-    """Advance every hidden-information trading day up to the next event."""
+def advance_inter_event_market(game: dict[str, Any], round_provider: Any,
+                               max_days: int | None = None) -> dict[str, Any]:
+    """Advance hidden-information trading days up to the next event.
+
+    ``max_days`` stops after that many sessions and stays in the inter-event
+    phase, so the caller can step the market one day at a time instead of
+    waiting out the whole stretch in a single request.
+    """
     if game["phase"] != PHASE_INTER_EVENT:
         raise TradingError("현재는 이벤트 사이 시장 진행 단계가 아닙니다.")
     event = current_event(game)
@@ -612,6 +618,9 @@ def advance_inter_event_market(game: dict[str, Any], round_provider: Any) -> dic
         raise TradingError("진행할 다음 이벤트가 없습니다.")
     rounds = []
     dates = pending_inter_event_dates(game)
+    remaining = len(dates)
+    if max_days is not None:
+        dates = dates[:max(1, int(max_days))]
     for index, market_date in enumerate(dates, 1):
         newly_released = _release_signals(game, event, market_date)
         visible_signals = [row for row in game["released_signals"]
@@ -624,7 +633,9 @@ def advance_inter_event_market(game: dict[str, Any], round_provider: Any) -> dic
         result["newly_released_signals"] = newly_released
         rounds.append(result)
         game["last_market_date"] = market_date
-    game["phase"] = PHASE_PRE_EVENT
+    # 남은 날이 있으면 아직 이벤트 전 구간이다. 다음 호출에서 이어서 진행한다.
+    if max_days is None or len(dates) >= remaining:
+        game["phase"] = PHASE_PRE_EVENT
     game["updated_at"] = datetime.now().isoformat()
     return {"market_days": rounds, "next_phase": game["phase"],
             "event_date": event["event_date"]}
