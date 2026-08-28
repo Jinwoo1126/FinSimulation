@@ -35,6 +35,28 @@ def enforce_verified_report_metrics(report: dict[str, Any],
     return report
 
 
+REQUIRED_REPORT_KEYS = ("executive_summary", "investor_profile", "event_reviews",
+                        "strengths", "risk_patterns", "action_plan")
+REPORT_ATTEMPTS = 3
+
+
+def _slim_psychology(psychology: dict[str, Any]) -> dict[str, Any]:
+    """Keep the psychology signal, drop the per-persona memory arrays.
+
+    Each round carries every group's rolling `memory` list, which is most of the
+    prompt and tells the model nothing the sentiment value doesn't already say.
+    """
+    groups = {
+        group: {"sentiment": state.get("sentiment"),
+                "risk_aversion": state.get("risk_aversion"),
+                "event_conviction": state.get("event_conviction")}
+        for group, state in (psychology.get("groups") or {}).items()
+    }
+    return {"aggregate_sentiment": psychology.get("aggregate_sentiment"),
+            "event_impulse": psychology.get("event_impulse"),
+            "event_regime": psychology.get("event_regime"), "groups": groups}
+
+
 def generate_llm_scenario_report(game: dict[str, Any],
                                  chat: Callable[..., str] | None = None) -> dict[str, Any]:
     base = analyze_scenario_investor(game)
@@ -45,8 +67,10 @@ def generate_llm_scenario_report(game: dict[str, Any],
                     "description": event["description"], "event_date": event.get("event_date")}
                    for event in game.get("revealed_events", [])],
         "released_signal_timeline": game.get("released_signals", []),
-        "psychology_history": game.get("psychology_history", []),
-        "price_history": game.get("price_history", []),
+        "price_history": [{"label": row.get("label"), "market_date": row.get("market_date"),
+                           "phase": row.get("phase"), "close": row.get("close", row.get("price")),
+                           "return_pct": row.get("return_pct")}
+                          for row in game.get("price_history", [])],
         "user_fills": [{key: fill.get(key) for key in
                         ("event_id", "phase", "side", "quantity", "price",
                          "rationale", "confidence", "realized_pnl")}
@@ -56,7 +80,7 @@ def generate_llm_scenario_report(game: dict[str, Any],
                           "order_imbalance": row["order_imbalance"],
                           "market_pressure": row.get("market_pressure"),
                           "return_components_pct": row.get("return_components_pct", {}),
-                          "psychology": row.get("psychology", {}),
+                          "psychology": _slim_psychology(row.get("psychology", {})),
                           "market_summary": row.get("market_summary", "")}
                          for row in game.get("agent_rounds", [])],
         "quantitative_assessment": base,
@@ -76,16 +100,32 @@ def generate_llm_scenario_report(game: dict[str, Any],
         from ..utils.llm_client import LLMClient
         chat = LLMClient().chat
 
-    try:
-        raw = chat(messages, temperature=.35, max_tokens=5000,
-                   response_format={"type": "json_object"})
-    except Exception as exc:
-        raise LLMMarketUnavailable("LLM 종합 투자 보고서 생성에 실패했습니다.") from exc
-    report = _parse_json(raw)
-    required = ("executive_summary", "investor_profile", "event_reviews",
-                "strengths", "risk_patterns", "action_plan")
-    if any(key not in report for key in required):
-        raise LLMMarketUnavailable("LLM 종합 보고서에 필수 항목이 누락됐습니다.")
+    report: dict[str, Any] = {}
+    missing: list[str] = []
+    last_error: Exception | None = None
+    for attempt in range(REPORT_ATTEMPTS):
+        retry = list(messages)
+        if missing:
+            # 무엇이 빠졌는지 알려주면 다음 시도에서 대체로 채워 온다.
+            retry.append({"role": "user", "content":
+                          f"직전 응답에 다음 필수 키가 없었다. 형식을 지켜 모두 포함해 다시 반환하라: {', '.join(missing)}"})
+        try:
+            raw = chat(retry, temperature=.35, max_tokens=5000,
+                       response_format={"type": "json_object"})
+            report = _parse_json(raw)
+        except Exception as exc:  # noqa: BLE001 - 다음 시도로 넘어가기 위함
+            last_error, missing = exc, []
+            continue
+        missing = [key for key in REQUIRED_REPORT_KEYS if key not in report]
+        if not missing:
+            break
+        last_error = None
+    else:
+        if last_error is not None:
+            raise LLMMarketUnavailable(
+                "LLM 종합 투자 보고서 생성에 실패했습니다.") from last_error
+        raise LLMMarketUnavailable(
+            f"LLM 종합 보고서에 필수 항목이 누락됐습니다: {', '.join(missing)}")
     metrics = base["metrics"]
     report["verified_metrics"] = metrics
     return enforce_verified_report_metrics(report, metrics)
