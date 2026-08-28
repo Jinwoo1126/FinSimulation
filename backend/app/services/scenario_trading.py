@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import date, datetime, timedelta
+import hashlib
 import math
 from typing import Any
 import uuid
@@ -125,6 +126,30 @@ def _validate_events(events: list[dict[str, Any]], scenario_start: date) -> list
     return normalized
 
 
+def _real_candles(history: list[dict[str, Any]], limit: int = 60) -> list[dict[str, Any]]:
+    """Keep the tail of the real OHLC history so the chart has context.
+
+    The scenario itself never uses these bars — the impact model is already
+    calibrated from them. They exist so the user can see the price the
+    simulation departs from instead of an empty axis.
+    """
+    rows = []
+    for row in history[-limit:]:
+        close = int(float(row.get("close") or 0))
+        if close <= 0:
+            continue
+        rows.append({
+            "market_date": str(row.get("trade_date") or ""),
+            "open": int(float(row.get("open") or close)),
+            "high": int(float(row.get("high") or close)),
+            "low": int(float(row.get("low") or close)),
+            "close": close,
+            "volume": int(float(row.get("volume") or 0)),
+            "real": True,
+        })
+    return rows
+
+
 def new_scenario_game(
     ticker: str, name: str, previous_close: int, impact_history: list[dict[str, Any]],
     events: list[dict[str, Any]], *, initial_cash: int = 100_000_000,
@@ -179,8 +204,13 @@ def new_scenario_game(
         "psychology_history": [],
         "personas": [persona.__dict__ for persona in personas],
         "pending_orders": [], "fills": [], "agent_rounds": [],
+        "history_candles": _real_candles(impact_history),
         "price_history": [{"step": 0, "label": "시나리오 시작", "phase": "initial",
-                           "price": int(previous_close)}],
+                           "price": int(previous_close),
+                           "market_date": str(impact_history[-1].get("trade_date") or ""),
+                           **{key: value for key, value in
+                              (_real_candles(impact_history, 1) or [{}])[0].items()
+                              if key in ("open", "high", "low", "close", "volume")}}],
         "impact_model": model,
         "settings": {"fee_rate": fee_rate, "sell_tax_rate": sell_tax_rate,
                      "slippage_bps": slippage_bps, "context_mode": CONTEXT_MODE},
@@ -489,11 +519,64 @@ def apply_agent_round(game: dict[str, Any], round_data: dict[str, Any], *,
               "observations": round_data.get("observations", []),
               "risk_flags": round_data.get("risk_flags", [])}
     game["agent_rounds"].append(result)
+    candle = _intraday_candle(
+        price, next_price, phase, result["return_components_pct"],
+        int((buy + sell) / next_price) if next_price else 0, result["round_id"])
+    result["candle"] = candle
     game["price_history"].append({"step": len(game["price_history"]), "label": label,
                                   "phase": phase, "price": next_price,
                                   "market_date": market_date,
-                                  "return_pct": round(return_pct, 4)})
+                                  "return_pct": round(return_pct, 4), **candle})
     return result
+
+
+def _seeded_unit(seed: str, salt: str) -> float:
+    """Return a stable 0..1 value for `seed`.
+
+    Candles are persisted with the game, so the same round must always redraw
+    the same wick. random.random() would change on every recomputation.
+    """
+    digest = hashlib.sha256(f"{seed}|{salt}".encode("utf-8")).digest()
+    return int.from_bytes(digest[:4], "big") / 0xFFFFFFFF
+
+
+def _intraday_candle(
+    previous_close: int, close: int, phase: str,
+    components: dict[str, Any], turnover_shares: int, seed: str,
+) -> dict[str, int]:
+    """Rebuild an OHLC bar from a settled close.
+
+    The engine only produces one price per round, but a candle needs an
+    intraday path. We reconstruct a plausible one from the round's own return
+    components: an event shock lands mostly as an opening gap, flow and
+    sentiment accumulate through the session, and wicks extend past the body
+    in proportion to the day's move.
+    """
+    previous_close = int(previous_close)
+    close = int(close)
+    if previous_close <= 0:
+        return {"open": close, "high": close, "low": close, "close": close,
+                "volume": int(turnover_shares)}
+
+    move = close - previous_close
+    # 이벤트 공개일은 갭 상승/하락으로 시작하고, 평시에는 전일 종가 근처에서 열린다.
+    gap_ratio = .62 if phase == "event_reaction" else .22
+    gap_ratio *= .7 + .6 * _seeded_unit(seed, "gap")
+    open_price = round_to_krx_tick(previous_close + move * gap_ratio)
+
+    body_top, body_bottom = max(open_price, close), min(open_price, close)
+    # 장중 변동은 최소 0.4%는 잡아준다. 보합이어도 캔들이 선으로 뭉개지지 않게.
+    span = max(abs(move), previous_close * .004)
+    high = round_to_krx_tick(body_top + span * (.22 + .55 * _seeded_unit(seed, "hi")))
+    low = round_to_krx_tick(body_bottom - span * (.22 + .55 * _seeded_unit(seed, "lo")))
+
+    # 틱 반올림이 몸통을 침범하지 않도록 마지막에 한 번 더 조인다.
+    limit_high = round_to_krx_tick(previous_close * 1.30)
+    limit_low = round_to_krx_tick(previous_close * .70)
+    high = max(body_top, min(high, limit_high))
+    low = min(body_bottom, max(low, limit_low, 1))
+    return {"open": open_price, "high": high, "low": low, "close": close,
+            "volume": int(turnover_shares)}
 
 
 def pending_inter_event_dates(game: dict[str, Any]) -> list[str]:
