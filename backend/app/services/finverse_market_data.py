@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
+import html
+import re
 from bisect import bisect_right
 from datetime import date, datetime, time, timedelta
 import hashlib
@@ -36,12 +38,25 @@ class FinverseUnavailable(TradingError):
     """Raised when the configured finverse lake cannot be reached."""
 
 
+# selection_score 3점대는 시장과 무관한 기사가 대부분이라 걷어낸다.
+# (분포: 7점 10건, 6점 9건, 5점 142건, 4점 590건, 3점 354건)
+MIN_NEWS_SCORE = 4
 # 조회 창을 지정하지 않으면 이 일수만큼 거슬러 올라간다. 가격 충격 모델을
 # 보정하려면 100거래일 이상이 필요해서 달력 기준으로 넉넉히 잡는다.
 DEFAULT_HISTORY_DAYS = 240
 # lake.records는 2,500만 행이라 콜드 캐시에서 한 번 훑는 데 30초까지 걸린다.
 # 같은 종목·기간을 다시 부를 때 그 값을 다시 치르지 않도록 디스크에 남긴다.
 HISTORY_CACHE_TTL_SECONDS = 12 * 60 * 60
+
+
+def plain_text(value: str | None, limit: int = 600) -> str:
+    """Strip markup from a summary.
+
+    Central bank press releases arrive as raw HTML fragments (inline styles and
+    all), which would otherwise be handed to the LLM verbatim.
+    """
+    text = html.unescape(re.sub(r"<[^>]+>", " ", str(value or "")))
+    return re.sub(r"\s+", " ", text).strip()[:limit]
 
 
 def assign_news_session(published: datetime, trading_dates: list[date]) -> tuple[date | None, bool]:
@@ -199,7 +214,8 @@ class FinverseMarketData:
             return cached
 
         security_sql = """
-            SELECT DISTINCT ON (ticker) ticker, coalesce(short_name, name) AS name
+            SELECT DISTINCT ON (ticker) ticker, coalesce(short_name, name) AS name,
+                   english_name
             FROM market.security
             WHERE market = 'KOSPI' AND ticker = %s
             ORDER BY ticker, (source = 'krx_open_api') DESC
@@ -304,12 +320,25 @@ class FinverseMarketData:
                 ORDER BY bas_dd, idx_name, (source = 'krx_open_api') DESC, source
             ) chosen ORDER BY trade_date, idx_name
         """
+        # core.economic_observation은 비어 있다(적재 파이프라인이 채우지 않는다).
+        # 실제 ECOS/KOSIS 관측치는 economy.observation 뷰에 들어 있고, 기준금리와
+        # 원달러환율은 일별로 최신까지 이어진다.
         macro_sql = """
-            SELECT external_series_id AS series_code, period_start, value, unit,
-                   source, record_id
-            FROM core.economic_observation
+            SELECT series_id AS series_code, series_name, period_start, value, unit,
+                   source, cycle, record_id
+            FROM economy.observation
             WHERE period_start BETWEEN %s AND %s
-            ORDER BY period_start, external_series_id
+            ORDER BY period_start, series_name
+        """
+        # 섹터는 온톨로지 그래프에 있다. 환율 같은 매크로 사건이 이 종목에
+        # 순풍인지 역풍인지는 수출 성격에 달려 있어서 필요하다.
+        sector_sql = """
+            SELECT sec.props->>'name' AS sector
+            FROM graph.node s
+            JOIN graph.edge e ON e.src_uid = s.uid AND e.type = 'IN_SECTOR'
+            JOIN graph.node sec ON sec.uid = e.dst_uid
+            WHERE s.label = 'Security' AND s.props->>'ticker' = %s
+            LIMIT 1
         """
         sentiment_sql = """
             SELECT sentiment_date, comment_count, bullish_count, bearish_count,
@@ -318,11 +347,18 @@ class FinverseMarketData:
             WHERE sentiment_date BETWEEN %s AND %s
             ORDER BY sentiment_date
         """
+        # 뉴스는 종목으로 거르지 않는다. 수집된 기사에는 tickers 배열이 아예
+        # 비어 있어서(1,105건 전부) 종목 필터를 걸면 항상 0건이 나왔고, 그래서
+        # 온톨로지의 event 커버리지가 계속 missing이었다.
+        # 실제로 들어오는 기사는 한국은행 통화정책·환율·지정학 같은 시장 전체
+        # 사건이므로 거래일 기준으로 모든 종목에 동일하게 붙인다. 종목 고유
+        # 사건이 아니라는 사실은 각 이벤트의 scope로 남긴다.
         news_sql = """
             SELECT published_at::date AS trade_date, published_at, title, summary,
                    publisher, feed, event_types, url, coalesce(selection_score, 0) AS score
             FROM events.news
-            WHERE %s = ANY(tickers) AND published_at::date BETWEEN %s AND %s
+            WHERE published_at::date BETWEEN %s AND %s
+              AND coalesce(selection_score, 0) >= %s
             ORDER BY published_at, selection_score DESC NULLS LAST
         """
         start_ymd, end_ymd = start.strftime("%Y%m%d"), end.strftime("%Y%m%d")
@@ -341,8 +377,9 @@ class FinverseMarketData:
             "holdings": (lake_holding_sql, (ticker, start_ymd, end_ymd)),
             "indices": (core_index_sql, (start, end)),
             "macro": (macro_sql, (start, end)),
+            "sector": (sector_sql, (ticker,)),
             "sentiment": (sentiment_sql, (start, end)),
-            "news": (news_sql, (ticker, start - timedelta(days=7), end)),
+            "news": (news_sql, (start - timedelta(days=7), end, MIN_NEWS_SCORE)),
         }
         fetched = self._fetch_parallel(queries)
 
@@ -373,6 +410,7 @@ class FinverseMarketData:
         indices = optional("indices")
         macro_observations = optional("macro")
         social_signals = optional("sentiment")
+        sector_rows = optional("sector")
         news = optional("news")
 
         if not prices:
@@ -404,7 +442,10 @@ class FinverseMarketData:
                 continue
             day = str(target_date)
             news_by_day.setdefault(day, []).append({
-                "title": row["title"], "summary": row.get("summary"),
+                "title": plain_text(row["title"], 300),
+                "summary": plain_text(row.get("summary")),
+                # 종목 고유 공시가 아니라 시장 전체 사건이라는 뜻이다.
+                "scope": "market",
                 "publisher": row["publisher"], "feed": row.get("feed"),
                 "event_types": row.get("event_types") or [], "url": row["url"],
                 "published_at": published.isoformat() if published else None,
@@ -412,7 +453,11 @@ class FinverseMarketData:
                 "source_score": float(row["score"] or 0),
             })
         for day, events in list(news_by_day.items()):
-            news_by_day[day], removed = deduplicate_and_score(events)
+            scored, removed = deduplicate_and_score(events)
+            # 하루치는 10건으로 잘리므로 중요한 것부터 남긴다.
+            scored.sort(key=lambda item: (abs(item.get("impact", 0)),
+                                          item.get("source_score", 0)), reverse=True)
+            news_by_day[day] = scored
             duplicate_news += removed
         warnings = []
         market_days = []
@@ -441,7 +486,8 @@ class FinverseMarketData:
             })
         if not market_days:
             raise TradingError("정제 후 사용할 수 있는 거래일 데이터가 없습니다.")
-        result = {"ticker": ticker, "name": security["name"], "market": "KOSPI",
+        result = {"ticker": ticker, "name": security["name"],
+                  "english_name": security.get("english_name"), "market": "KOSPI",
                 "previous_close": int(previous["close"]),
                 "start_date": str(start), "end_date": str(end), "market_days": market_days,
                 "quality": {"trading_days": len(market_days), "warnings": warnings,
@@ -465,8 +511,11 @@ class FinverseMarketData:
              "source": row.get("source"), "quality_status": "verified"}
             for row in indices
         ]
+        result["sector"] = (sector_rows[0]["sector"] if sector_rows else None)
         result["macro_observations"] = [
-            {"series_code": row.get("series_code"), "trade_date": str(row["period_start"]),
+            {"series_code": row.get("series_code"),
+             "series_name": row.get("series_name"), "cycle": row.get("cycle"),
+             "trade_date": str(row["period_start"]),
              "value": float(row["value"]) if row.get("value") is not None else None,
              "unit": row.get("unit"), "source": row.get("source"),
              "source_record_id": row.get("record_id"), "quality_status": "verified"}
