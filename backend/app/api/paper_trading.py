@@ -24,6 +24,7 @@ from ..services.scenario_trading import (
 from ..services.scenario_investor_analyzer import analyze_scenario_investor
 from ..services.scenario_job_manager import ScenarioJobManager
 from ..services.llm_scenario_report import generate_llm_scenario_report
+from ..services.ontology_scenario_events import build_ontology_scenario
 
 
 def _store() -> PaperGameStore:
@@ -327,10 +328,27 @@ def create_event_scenario():
                 raise
             history = _cached_samsung_history()
             history_source = "cached_replay_fallback"
-    events = data.get("events") or generate_scenario_events(
-        history["ticker"], history["name"], data.get("premise", ""),
-        int(data.get("event_count", 5)))
+    event_count = int(data.get("event_count", 5))
     history_days = history["market_days"]
+    provenance = {"mode": "llm_premise"}
+    if data.get("events"):
+        events = data["events"]
+        provenance = {"mode": "caller_supplied"}
+    elif str(data.get("event_source") or "ontology").lower() == "ontology":
+        # 기본 경로. 실제로 일어난 사건과 그날의 실제 시장 반응으로 시나리오를
+        # 만든다. 이력이 짧거나 사건이 부족하면 전제 기반 생성으로 물러난다.
+        try:
+            history_days, events, provenance = build_ontology_scenario(
+                history, event_count, int(data.get("scenario_window_days", 60)))
+        except (TradingError, LLMMarketUnavailable) as exc:
+            if not str(data.get("premise") or "").strip():
+                raise
+            provenance = {"mode": "llm_premise", "ontology_fallback_reason": str(exc)}
+            events = generate_scenario_events(
+                history["ticker"], history["name"], data.get("premise", ""), event_count)
+    else:
+        events = generate_scenario_events(
+            history["ticker"], history["name"], data.get("premise", ""), event_count)
     game = new_scenario_game(
         history["ticker"], history["name"], history_days[-1]["close"], history_days,
         events, initial_cash=int(data.get("initial_cash", 100_000_000)),
@@ -341,6 +359,7 @@ def create_event_scenario():
         scenario_start_date=data.get("scenario_start_date"),
     )
     game["data_source"] = history_source
+    game["event_provenance"] = provenance
     game["ontology_snapshot"] = history.get("ontology_snapshot", {})
     game["ontology_coverage"] = history.get("ontology_coverage", {})
     game["scenario_premise"] = str(data.get("premise") or "")
