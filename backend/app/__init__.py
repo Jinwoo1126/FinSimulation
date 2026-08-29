@@ -42,11 +42,13 @@ def create_app(config_class=Config):
     # CORS 활성화
     CORS(app, resources={r"/api/*": {"origins": "*"}})
     
-    # 시뮬레이션 프로세스 정리 함수 등록(서버 종료 시 모든 시뮬레이션 프로세스 종료)
-    from .services.simulation_runner import SimulationRunner
-    SimulationRunner.register_cleanup()
-    if should_log_startup:
-        logger.info("시뮬레이션 프로세스 정리 함수 등록 완료")
+    include_legacy = app.config.get('REGISTER_LEGACY_BLUEPRINTS', True)
+    if include_legacy:
+        # 시뮬레이션 프로세스 정리 함수 등록(서버 종료 시 모든 시뮬레이션 프로세스 종료)
+        from .services.simulation_runner import SimulationRunner
+        SimulationRunner.register_cleanup()
+        if should_log_startup:
+            logger.info("시뮬레이션 프로세스 정리 함수 등록 완료")
     
     # 요청/응답 로깅 미들웨어
     @app.before_request
@@ -63,10 +65,13 @@ def create_app(config_class=Config):
         return response
     
     # 블루프린트 등록
-    from .api import graph_bp, simulation_bp, report_bp
-    app.register_blueprint(graph_bp, url_prefix='/api/graph')
-    app.register_blueprint(simulation_bp, url_prefix='/api/simulation')
-    app.register_blueprint(report_bp, url_prefix='/api/report')
+    from .api import graph_bp, simulation_bp, report_bp, paper_trading_bp, load_routes
+    load_routes(include_legacy=include_legacy)
+    if include_legacy:
+        app.register_blueprint(graph_bp, url_prefix='/api/graph')
+        app.register_blueprint(simulation_bp, url_prefix='/api/simulation')
+        app.register_blueprint(report_bp, url_prefix='/api/report')
+    app.register_blueprint(paper_trading_bp, url_prefix='/api/paper-trading')
     
     # 헬스 체크
     @app.route('/health')

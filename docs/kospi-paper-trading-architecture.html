@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FinSimulation · KOSPI 모의투자 구조</title>
+  <style>
+    :root {
+      --ink:#172033; --muted:#687086; --paper:#f4f6fb; --card:#fff;
+      --line:#dce2ee; --blue:#3156d3; --blue-soft:#edf1ff;
+      --green:#147d64; --green-soft:#e9f8f3; --orange:#b45d18;
+      --orange-soft:#fff3e8; --purple:#7751bd; --shadow:0 12px 36px rgba(28,39,65,.08);
+    }
+    *{box-sizing:border-box} body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,Pretendard,"Noto Sans KR",system-ui,sans-serif;line-height:1.6}
+    .wrap{width:min(1180px,calc(100% - 32px));margin:auto;padding:36px 0 72px}
+    .hero{position:relative;overflow:hidden;padding:44px;border-radius:28px;background:linear-gradient(135deg,#172754,#2e55d0);color:#fff;box-shadow:var(--shadow)}
+    .hero:after{content:"";position:absolute;width:320px;height:320px;border:70px solid rgba(255,255,255,.07);border-radius:50%;right:-120px;top:-150px}
+    .eyebrow{font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;opacity:.75}.hero h1{font-size:clamp(30px,5vw,54px);line-height:1.12;margin:10px 0 14px}.hero p{max-width:760px;margin:0;font-size:18px;opacity:.86}
+    .badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}.badge{padding:7px 12px;border:1px solid rgba(255,255,255,.25);border-radius:999px;background:rgba(255,255,255,.1);font-size:13px;font-weight:700}
+    section{margin-top:42px}.section-head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:16px}.section-head h2{margin:0;font-size:25px}.section-head p{margin:0;color:var(--muted);font-size:14px}
+    .notice{padding:18px 20px;border-radius:16px;border:1px solid #f0c99f;background:var(--orange-soft);color:#713a11}.notice strong{color:var(--orange)}
+    .flow{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;align-items:stretch}.node{position:relative;min-height:138px;padding:18px 15px;border:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:0 5px 18px rgba(28,39,65,.04)}
+    .node:not(:last-child):after{content:"→";position:absolute;right:-15px;top:51px;z-index:2;color:#9ba5bc;font-weight:900}.node .num{width:28px;height:28px;display:grid;place-items:center;border-radius:9px;background:var(--blue-soft);color:var(--blue);font-weight:900;font-size:13px}.node h3{font-size:15px;margin:13px 0 4px}.node p{font-size:12px;color:var(--muted);margin:0}
+    .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}.card{padding:24px;border:1px solid var(--line);border-radius:20px;background:var(--card);box-shadow:0 5px 20px rgba(28,39,65,.04)}.card h3{margin:0 0 12px;font-size:18px}.card p{margin:0;color:var(--muted)}
+    .persona-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.persona{padding:20px;border-radius:18px;background:var(--card);border:1px solid var(--line)}.persona .count{font-size:34px;font-weight:900;color:var(--blue);line-height:1}.persona h3{margin:9px 0 5px}.persona ul{padding-left:18px;margin:10px 0 0;color:var(--muted);font-size:13px}
+    .engine{display:grid;grid-template-columns:1fr 58px 1fr 58px 1fr;align-items:center}.engine .box{height:100%;padding:25px;border-radius:20px;border:1px solid var(--line);background:#fff}.engine .arrow{text-align:center;font-size:28px;color:#a3abc0}.engine h3{margin:0 0 8px}.engine p{margin:0;color:var(--muted);font-size:14px}.engine .safe{background:var(--green-soft);border-color:#bce6d8}.engine .safe h3{color:var(--green)}
+    .timeline{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}.step{padding:19px;border-radius:16px;background:#fff;border:1px solid var(--line)}.step b{display:block;color:var(--blue);font-size:12px;letter-spacing:.08em}.step span{display:block;margin-top:7px;font-weight:800}.step small{display:block;margin-top:5px;color:var(--muted)}
+    table{width:100%;border-collapse:separate;border-spacing:0;overflow:hidden;border:1px solid var(--line);border-radius:18px;background:#fff}th,td{text-align:left;padding:14px 16px;border-bottom:1px solid var(--line);font-size:14px}th{background:#f8f9fc;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em}tr:last-child td{border-bottom:0}code{font-family:"SFMono-Regular",Consolas,monospace;color:#2546ac;background:var(--blue-soft);padding:3px 6px;border-radius:6px}
+    .status-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.status{padding:23px;border-radius:20px}.done{background:var(--green-soft);border:1px solid #bce6d8}.next{background:var(--orange-soft);border:1px solid #f0c99f}.status h3{margin:0 0 10px}.status ul{margin:0;padding-left:20px}.status li{margin:5px 0}
+    .footer{margin-top:42px;text-align:center;color:var(--muted);font-size:13px}
+    @media(max-width:900px){.flow{grid-template-columns:1fr 1fr}.node:not(:last-child):after{display:none}.persona-grid,.timeline{grid-template-columns:1fr 1fr}.engine{grid-template-columns:1fr}.engine .arrow{transform:rotate(90deg)}.grid,.status-grid{grid-template-columns:1fr}}
+    @media(max-width:560px){.wrap{width:min(100% - 20px,1180px);padding-top:10px}.hero{padding:30px 22px;border-radius:20px}.flow,.persona-grid,.timeline{grid-template-columns:1fr}.section-head{display:block}.section-head p{margin-top:4px}th,td{padding:11px 9px;font-size:12px}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="hero">
+      <div class="eyebrow">FinSimulation Architecture</div>
+      <h1>KOSPI 모의투자,<br>어떻게 움직이나요?</h1>
+      <p>실제 KOSPI 일별 시세와 수급을 재료로 사용하면서, 사용자와 시장 참여자 페르소나가 가상자금으로 매수·매도하는 일 단위 시뮬레이션입니다.</p>
+      <div class="badges"><span class="badge">실계좌 연결 없음</span><span class="badge">기본자금 1억 원</span><span class="badge">하루 단위 진행</span><span class="badge">개인·외국 기관·국내 기관·연기금</span></div>
+    </header>
+
+    <section>
+      <div class="notice"><strong>현재 상태:</strong> 단일 KOSPI 종목 POC로 투자 원장, finverse 정제 어댑터, OASIS 자동 분류, 뉴스 영향도, 미래정보 차단, 거래일별 이벤트 시나리오와 Vue 게임 화면까지 구현됐습니다. 이벤트 사이에는 페르소나만 거래하고 사용자는 이벤트 직전·직후에만 참여합니다.</div>
+    </section>
+
+    <section>
+      <div class="section-head"><h2>전체 흐름</h2><p>데이터에서 교육 결과까지</p></div>
+      <div class="flow">
+        <article class="node"><div class="num">1</div><h3>finverse 데이터</h3><p>KOSPI 시세, 거래량, 거래대금, 투자자 수급, 이벤트</p></article>
+        <article class="node"><div class="num">2</div><h3>게임 생성</h3><p>종목, 기간, 초기자금, 페르소나 인원 설정</p></article>
+        <article class="node"><div class="num">3</div><h3>오늘의 정보</h3><p>시장 상태와 공시·뉴스·거시 이벤트 공개</p></article>
+        <article class="node"><div class="num">4</div><h3>사용자 판단</h3><p>매수, 매도 또는 관망 주문 제출</p></article>
+        <article class="node"><div class="num">5</div><h3>페르소나 행동</h3><p>심리와 수급에 따라 그룹별 주문 생성</p></article>
+        <article class="node"><div class="num">6</div><h3>시장 계산</h3><p>체결, 비용, 가격 충격, 종가와 손익 계산</p></article>
+        <article class="node"><div class="num">7</div><h3>성향 분석</h3><p>행동 패턴을 분석해 투자 교육 제공</p></article>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-head"><h2>시장 참여자 구성</h2><p>기본 40명 · 게임 생성 시 변경 가능</p></div>
+      <div class="persona-grid">
+        <article class="persona"><div class="count">20</div><h3>개인</h3><ul><li>추세 추종</li><li>뉴스 반응</li><li>손실 회피</li><li>가치 투자</li></ul></article>
+        <article class="persona"><div class="count">8</div><h3>외국 기관</h3><ul><li>글로벌 매크로</li><li>환율 민감</li><li>대형 성장주</li></ul></article>
+        <article class="persona"><div class="count">8</div><h3>국내 기관</h3><ul><li>액티브 펀드</li><li>단기 수급</li><li>펀더멘털</li></ul></article>
+        <article class="persona"><div class="count">4</div><h3>연기금</h3><ul><li>장기 투자</li><li>리밸런싱</li><li>저변동 전략</li></ul></article>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-head"><h2>역할 분리</h2><p>LLM이 직접 잔고를 바꾸지 않습니다</p></div>
+      <div class="engine">
+        <article class="box"><h3>정보·심리 계층</h3><p>이벤트와 Reddit/Twitter 반응을 읽고 매수·매도 심리, 확신도, 투자 이유를 만듭니다.</p></article>
+        <div class="arrow">→</div>
+        <article class="box"><h3>주문 의도</h3><p>BUY / SELL / HOLD, 주문 금액, 투자 기간을 구조화된 데이터로 전달합니다.</p></article>
+        <div class="arrow">→</div>
+        <article class="box safe"><h3>안전한 금융 원장</h3><p>현금, 수량, 평균매입가, 수수료, 세금, 손익은 일반 코드가 검증하고 계산합니다.</p></article>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-head"><h2>하루가 진행되는 방식</h2><p>미래 가격을 보고 거래하지 않도록 순서를 고정</p></div>
+      <div class="timeline">
+        <article class="step"><b>STEP 01</b><span>장전 정보 확인</span><small>전일 종가와 오전 9시 전 공개 이벤트만 확인</small></article>
+        <article class="step"><b>STEP 02</b><span>주문 제출</span><small>사용자가 매수·매도 수량을 선택</small></article>
+        <article class="step"><b>STEP 03</b><span>시가 체결</span><small>슬리피지와 거래비용을 반영</small></article>
+        <article class="step"><b>STEP 04</b><span>시장 반응</span><small>페르소나 주문과 수급으로 가격 충격 계산</small></article>
+        <article class="step"><b>STEP 05</b><span>장후 정보 공개</span><small>OHLCV·수급·손익을 저장하고 다음 날로 이동</small></article>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-head"><h2>백엔드 구성</h2><p>현재 추가된 주요 모듈</p></div>
+      <div class="grid">
+        <article class="card"><h3>Trading Engine</h3><p><code>kospi_paper_trading.py</code><br>페르소나, 주문, 체결, 가격 충격, 포트폴리오 계산</p></article>
+        <article class="card"><h3>Game Store</h3><p><code>paper_game_store.py</code><br>게임 상태와 거래 이력을 원자적 JSON 파일로 저장</p></article>
+        <article class="card"><h3>Flask API</h3><p><code>paper_trading.py</code><br>게임 생성, 주문, 하루 진행, 포트폴리오 조회</p></article>
+        <article class="card"><h3>Frontend Client</h3><p><code>paperTrading.js</code><br>향후 Vue 게임 화면에서 사용할 API 호출 함수</p></article>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-head"><h2>사용 API</h2><p>게임 화면이 호출할 인터페이스</p></div>
+      <table>
+        <thead><tr><th>Method</th><th>주소</th><th>역할</th></tr></thead>
+        <tbody>
+          <tr><td>POST</td><td><code>/api/paper-trading/games</code></td><td>KOSPI 종목과 초기자금으로 게임 생성</td></tr>
+          <tr><td>GET</td><td><code>/api/paper-trading/games/{id}</code></td><td>현재 거래일과 전체 게임 상태 조회</td></tr>
+          <tr><td>POST</td><td><code>/api/paper-trading/games/{id}/orders</code></td><td>사용자 매수·매도 주문 제출</td></tr>
+          <tr><td>POST</td><td><code>/api/paper-trading/games/{id}/advance</code></td><td>정확히 한 거래일 진행</td></tr>
+          <tr><td>GET</td><td><code>/api/paper-trading/games/{id}/portfolio</code></td><td>현금, 보유수량, 평가금액과 손익 조회</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <div class="section-head"><h2>완료와 다음 단계</h2><p>“전체가 완성됐다”기보다 기반 엔진이 준비된 상태입니다</p></div>
+      <div class="status-grid">
+        <article class="status done"><h3>✓ 지금 완료됨</h3><ul><li>KOSPI 상장종목 검색·검증·품질 진단</li><li>KRX 우선 가격과 수급·뉴스 정제</li><li>OASIS 프로필 자동 분류와 수동 수정</li><li>뉴스 중복 제거·영향도·신뢰도 산정</li><li>장전/장후 정보 분리와 미래정보 차단</li><li>거래일별 자율시장과 선행 신호 순차 공개</li><li>이벤트 직전·직후 사용자 주문</li><li>사용자 및 페르소나별 포트폴리오 원장</li><li>Reddit/X 심리의 페르소나 주문 반영</li><li>사용자 투자 성향·교육 분석</li><li>시나리오 가격 차트와 Vue 게임 화면</li></ul></article>
+        <article class="status next"><h3>→ POC 최종 확인</h3><ul><li>실제 DB 접속정보 설정</li><li>실제 KOSPI 종목 전체 기간 완주</li><li>실제 OASIS 프로필·로그 통합 실행</li><li>뉴스 분류 결과 표본 검수</li></ul></article>
+      </div>
+    </section>
+
+    <div class="footer">FinSimulation · KOSPI Paper Trading Architecture · 2026</div>
+  </main>
+</body>
+</html>

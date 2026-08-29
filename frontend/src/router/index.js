@@ -5,12 +5,26 @@ import SimulationView from '../views/SimulationView.vue'
 import SimulationRunView from '../views/SimulationRunView.vue'
 import ReportView from '../views/ReportView.vue'
 import InteractionView from '../views/InteractionView.vue'
+import PaperTradingView from '../views/PaperTradingView.vue'
+import ScenarioTradingView from '../views/ScenarioTradingView.vue'
 
 const routes = [
+  {
+    path: '/scenario-trading/:gameId?',
+    name: 'ScenarioTrading',
+    component: ScenarioTradingView,
+    props: true
+  },
   {
     path: '/',
     name: 'Home',
     component: Home
+  },
+  {
+    path: '/paper-trading/:gameId?',
+    name: 'PaperTrading',
+    component: PaperTradingView,
+    props: true
   },
   {
     path: '/process/:projectId',

@@ -1,0 +1,24 @@
+{
+  "artifact_type": "integrated_context_replay_summary",
+  "generated_at": "2026-08-27",
+  "ticker": "005930",
+  "name": "삼성전자",
+  "status": "completed",
+  "rounds": 20,
+  "start_price": 257000,
+  "final_price": 311000,
+  "total_return_pct": 21.0117,
+  "data_provenance": {
+    "persona_orders": "replayed from persistent-psychology-live-run-20260826.json (actual oMLX run)",
+    "price_model": "current integrated ontology context model",
+    "context_inputs": "synthetic validation inputs; not newly fetched FINVERSE observations",
+    "live_finverse_run": "blocked by PostgreSQL query timeout"
+  },
+  "event_reactions": [
+    {"date":"2026-08-28","return_pct":6.3462,"price":276500,"market_context_pct":0.2309,"flow_pct":0.9300,"persistent_sentiment_pct":1.0890,"event_shock_pct":4.1080},
+    {"date":"2026-09-03","return_pct":-3.5058,"price":289000,"market_context_pct":0.0034,"flow_pct":-0.3056,"persistent_sentiment_pct":0.3553,"event_shock_pct":-3.5843},
+    {"date":"2026-09-09","return_pct":4.9153,"price":309500,"market_context_pct":-0.2241,"flow_pct":0.8159,"persistent_sentiment_pct":1.2331,"event_shock_pct":3.1087},
+    {"date":"2026-09-15","return_pct":-7.0045,"price":312000,"market_context_pct":-0.4516,"flow_pct":-0.4716,"persistent_sentiment_pct":0.3563,"event_shock_pct":-6.4068},
+    {"date":"2026-09-21","return_pct":-0.3205,"price":311000,"market_context_pct":0.4584,"flow_pct":-0.2522,"persistent_sentiment_pct":0.1109,"event_shock_pct":-0.6018}
+  ]
+}
